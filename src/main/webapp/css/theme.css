@@ -13,6 +13,8 @@
   --accent: #d63a2f;
   --accent-contrast: #ffffff;
   --accent-soft: rgba(214, 58, 47, 0.12);
+  /* Küçük vurgu metni: #d63a2f zeminde yalnızca büyük yazıda yeterli kontrast verir */
+  --accent-text: #b5301f;
   --error: #b42318;
   --success: #157f3c;
   --shadow: 0 10px 30px rgba(23, 21, 18, 0.08);
@@ -35,6 +37,7 @@
   --accent: #9b8cff;
   --accent-contrast: #0e0d16;
   --accent-soft: rgba(155, 140, 255, 0.16);
+  --accent-text: #9b8cff;
   --error: #ff8a80;
   --success: #5ee38f;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
