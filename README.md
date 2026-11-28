@@ -137,6 +137,18 @@ Geliştirme aşamasında.
 
 Geliştirme aşamasında; tam uç nokta tablosu ileride eklenecek. Bütün yollar `/movie-analyser/api` altındadır.
 
+### Filmler ve türler
+
+| Metot | Yol | Açıklama |
+|---|---|---|
+| `GET` | `/movies?page=&size=&sort=&genre=` | Filmler; `sort` = `title` (varsayılan), `rating` veya `year`; `genre` verilirse yalnızca o türdeki filmler |
+| `POST` | `/movies` | Film ekler; `genres` isteğe bağlı, en fazla 3 tür kodu (ör. `["drama", "thriller"]`) |
+| `GET` | `/movies/{id}` | Tek film |
+| `GET` | `/movies/search?q=` | Başlıkta arama |
+| `GET` | `/genres` | Tür kodları ve Türkçe adları (ör. `{"code": "science_fiction", "label": "Bilim Kurgu"}`) |
+
+Bilinmeyen bir tür kodu `400` döner; mesajda geçerli kodlar listelenir.
+
 ### Yorumlar
 
 | Metot | Yol | Açıklama |
