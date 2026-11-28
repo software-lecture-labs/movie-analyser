@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 import com.movieanalyser.dto.CreateMovieRequest;
 import com.movieanalyser.dto.MovieResponse;
 import com.movieanalyser.dto.PageResponse;
+import com.movieanalyser.entity.Genre;
 import com.movieanalyser.entity.Movie;
 import com.movieanalyser.service.MovieService;
 import com.movieanalyser.service.MovieSort;
@@ -42,15 +43,18 @@ class MovieResourceTest {
 
     @Test
     void createReturns201WithLocationAndBody() {
-        Movie stored = Movie.create("Inception", "Christopher Nolan", 2010, null, null);
-        when(service.addMovie("Inception", "Christopher Nolan", 2010, null, null)).thenReturn(stored);
+        Movie stored = Movie.create("Inception", "Christopher Nolan", 2010, null, null, List.of(Genre.SCIENCE_FICTION));
+        when(service.addMovie("Inception", "Christopher Nolan", 2010, null, null, List.of("science_fiction")))
+                .thenReturn(stored);
         UriInfo uriInfo = mock(UriInfo.class);
         when(uriInfo.getAbsolutePathBuilder()).thenReturn(UriBuilder.fromUri("http://localhost/api/movies/"));
 
         try (Response response = resource.create(
-                new CreateMovieRequest("Inception", "Christopher Nolan", 2010, null, null), uriInfo)) {
+                new CreateMovieRequest("Inception", "Christopher Nolan", 2010, null, null, List.of("science_fiction")),
+                uriInfo)) {
             assertEquals(201, response.getStatus());
             assertEquals("Inception", ((MovieResponse) response.getEntity()).title());
+            assertEquals(List.of("science_fiction"), ((MovieResponse) response.getEntity()).genres());
             // İstek yolu "/" ile bitse bile adreste çift "/" olmamalı; mock servis id üretmediği için sonu "null"
             assertEquals(URI.create("http://localhost/api/movies/null"), response.getLocation());
         }
@@ -65,7 +69,8 @@ class MovieResourceTest {
 
     @Test
     void listWithNonNumericPageIs400() {
-        assertThrows(com.movieanalyser.exception.BusinessRuleException.class, () -> resource.list("abc", null, null));
+        assertThrows(com.movieanalyser.exception.BusinessRuleException.class,
+                () -> resource.list("abc", null, null, null));
     }
 
     @Test
@@ -74,9 +79,9 @@ class MovieResourceTest {
         Page<Movie> page = mock(Page.class);
         when(page.content()).thenReturn(List.of(Movie.create("A", "B", 2000, null, null)));
         when(page.pageRequest()).thenReturn(PageRequest.ofPage(1).size(20));
-        when(service.listMovies(1, 20, MovieSort.RATING)).thenReturn(page);
+        when(service.listMovies(1, 20, MovieSort.RATING, "drama")).thenReturn(page);
 
-        PageResponse<MovieResponse> response = resource.list("1", "20", "rating");
+        PageResponse<MovieResponse> response = resource.list("1", "20", "rating", "drama");
 
         assertEquals(1, response.content().size());
         assertEquals("A", response.content().get(0).title());

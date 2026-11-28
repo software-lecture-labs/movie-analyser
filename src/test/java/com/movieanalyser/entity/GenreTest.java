@@ -28,7 +28,8 @@ class GenreTest {
 
     @Test
     void fromRejectsUnknownCodeAndListsOptions() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> Genre.fromCode("korku-gerilim"));
+        IllegalArgumentException e =
+                assertThrows(IllegalArgumentException.class, () -> Genre.fromCode("korku-gerilim"));
 
         assertTrue(e.getMessage().contains("drama"), e.getMessage());
         assertTrue(e.getMessage().contains("korku-gerilim"), e.getMessage());

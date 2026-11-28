@@ -43,7 +43,10 @@ public final class MongoIndexes {
                                 Indexes.ascending("_id")), new IndexOptions().name("ix_movies_rating")),
                         // ?sort=year: en yeni önce, aynı yılda başlığa göre
                         new IndexModel(Indexes.compoundIndex(Indexes.descending("releaseYear"),
-                                Indexes.ascending("titleLower", "_id")), new IndexOptions().name("ix_movies_year"))));
+                                Indexes.ascending("titleLower", "_id")), new IndexOptions().name("ix_movies_year")),
+                        // ?genre=: türe göre daraltır (dizi alanı); puan/yıl sırası az kayıtta bellekte yapılır
+                        new IndexModel(Indexes.ascending("genres", "titleLower", "_id"),
+                                new IndexOptions().name("ix_movies_genre_title"))));
     }
 
     private static IndexModel unique(String name, String... fields) {
