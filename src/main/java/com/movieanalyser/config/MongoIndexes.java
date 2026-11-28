@@ -30,7 +30,10 @@ public final class MongoIndexes {
                         // Bir filmin veya kullanıcının sayfalı yorum listeleri, en yeni önce;
                         // bunlar olmazsa yalnızca movieId ile arama tüm koleksiyonu tarardı.
                         newestFirst("ix_reviews_movie_created", "movieId"),
-                        newestFirst("ix_reviews_user_created", "userId")),
+                        newestFirst("ix_reviews_user_created", "userId"),
+                        // Son yorumlar akışı: tüm yorumlar en yeni önce
+                        new IndexModel(Indexes.descending("createdAt", "_id"),
+                                new IndexOptions().name("ix_reviews_created"))),
                 USERS, List.of(
                         unique("uk_users_username", "username"),
                         unique("uk_users_email", "email")),
