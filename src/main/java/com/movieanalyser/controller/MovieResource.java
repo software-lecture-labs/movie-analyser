@@ -61,7 +61,8 @@ public class MovieResource {
 
     /** Başarılı olursa 201 ve yeni filmin adresi ({@code Location}) döner. */
     @POST
-    public Response create(@Valid @NotNull CreateMovieRequest request, @Context UriInfo uriInfo) {
+    public Response create(@Valid @NotNull(message = "boş olamaz") CreateMovieRequest request,
+                           @Context UriInfo uriInfo) {
         Movie movie = movies.addMovie(request.title(), request.director(), request.releaseYear(),
                 request.description(), request.posterUrl(), request.genres());
         // UriBuilder yol sonundaki "/" ile çift "/" oluşmasını engeller
