@@ -59,12 +59,13 @@ class ConstraintViolationExceptionMapperTest {
     void returnValueViolationIsServerError() {
         // Dönüş değerindeki ihlal istemcinin değil sunucunun hatasıdır; ayrıntı istemciye gitmez
         ConstraintViolationException exception = new ConstraintViolationException(Set.of(
-                violation("boş olamaz", node("get", ElementKind.METHOD), node("<return value>", ElementKind.RETURN_VALUE),
-                        node("title", ElementKind.PROPERTY))));
+                violation("boş olamaz", node("get", ElementKind.METHOD),
+                        node("<return value>", ElementKind.RETURN_VALUE), node("title", ElementKind.PROPERTY))));
 
         try (Response response = mapper.toResponse(exception)) {
             assertEquals(500, response.getStatus());
-            assertEquals(UncaughtExceptionMapper.INTERNAL_ERROR_MESSAGE, ((ErrorResponse) response.getEntity()).message());
+            assertEquals(UncaughtExceptionMapper.INTERNAL_ERROR_MESSAGE,
+                    ((ErrorResponse) response.getEntity()).message());
         }
     }
 
