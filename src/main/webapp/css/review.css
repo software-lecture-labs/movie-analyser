@@ -1,80 +1,4 @@
-/* Puan/yorum sayfası. Renkler theme.css'teki değişkenlerden gelir (açık/koyu tema). */
-:root {
-  --radius: 18px;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.5;
-  min-height: 100vh;
-}
-
-.page {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 28px 16px 56px;
-}
-
-.topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 36px;
-}
-
-.brand {
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: 0.85rem;
-}
-
-/* İri ve kalın başlık; vurgu kelimesi tema rengiyle */
-.hero-title {
-  margin: 0 0 14px;
-  font-size: clamp(2.1rem, 6vw, 3.6rem);
-  font-weight: 900;
-  line-height: 1.02;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-}
-
-.hero-title .accent {
-  color: var(--accent);
-}
-
-.subtitle {
-  margin: 0 0 32px;
-  color: var(--muted);
-  font-size: 1.05rem;
-  max-width: 34em;
-}
-
-.card {
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius);
-  padding: 22px;
-  margin-bottom: 18px;
-  box-shadow: var(--shadow);
-  /* Işık kartların arkasından bulanık görünür */
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-
-.card h2 {
-  margin: 0 0 12px;
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
+/* Puan/yorum sayfasına özel stiller. Ortak parçalar base.css'te, renkler theme.css'te. */
 label,
 legend {
   display: block;
@@ -226,50 +150,6 @@ button:focus-visible,
   flex-wrap: wrap;
 }
 
-/* Hap biçimli düğmeler */
-button {
-  padding: 12px 24px;
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font: inherit;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease;
-}
-
-button:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-button.secondary {
-  background: transparent;
-  color: var(--text);
-  border-color: var(--border);
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.message {
-  margin: 12px 0 0;
-  min-height: 1.5em;
-}
-
-.message.success {
-  color: var(--success);
-}
-
-.message.error {
-  color: var(--error);
-}
-
 .review-list {
   list-style: none;
   padding: 0;
@@ -303,11 +183,6 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
-.empty {
-  color: var(--muted);
-  margin: 0;
-}
-
 @media (max-width: 480px) {
   .movie-summary {
     flex-direction: column;
@@ -320,8 +195,7 @@ button:disabled {
     animation: none;
   }
 
-  .rating-options label,
-  button {
+  .rating-options label {
     transition: none;
   }
 }
