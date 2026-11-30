@@ -12,16 +12,19 @@ import jakarta.validation.constraints.Size;
  * ya da serviste ikinci kez hata verir.
  */
 public record CreateUserRequest(
-        @NotBlank
-        @Size(min = User.MIN_USERNAME_LENGTH, max = User.MAX_USERNAME_LENGTH)
-        @Pattern(regexp = "^[A-Za-z0-9._-]+$")
+        @NotBlank(message = "boş olamaz")
+        @Size(min = User.MIN_USERNAME_LENGTH, max = User.MAX_USERNAME_LENGTH,
+                message = "en az {min}, en fazla {max} karakter olabilir")
+        @Pattern(regexp = "^[A-Za-z0-9._-]+$",
+                message = "yalnızca İngilizce harf, rakam, nokta, alt çizgi ve tire içerebilir")
         String username,
 
-        @NotBlank
-        @Pattern(regexp = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+        @NotBlank(message = "boş olamaz")
+        @Pattern(regexp = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+                message = "geçerli bir e-posta adresi olmalı")
         String email,
 
-        @NotBlank
-        @Size(min = 8, max = 100, message = "parola en az 8, en fazla 100 karakter olmalı")
+        @NotBlank(message = "boş olamaz")
+        @Size(min = 8, max = 100, message = "en az {min}, en fazla {max} karakter olabilir")
         String password) {
 }
