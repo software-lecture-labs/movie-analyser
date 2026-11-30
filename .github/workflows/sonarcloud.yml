@@ -1,0 +1,41 @@
+# Testleri çalıştırır, JaCoCo raporunu üretir ve SonarCloud'a gönderir.
+# SONAR_TOKEN repo secret'ı olmadan analiz başlamaz; secret'ı repo yöneticisi ekler.
+name: sonarcloud
+
+on:
+  pull_request:
+    branches: [dev, main]
+    # "edited", PR'ın hedef branch'i değiştirildiğinde kontrolü yeniden çalıştırır
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+jobs:
+  sonarcloud:
+    name: sonarcloud
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Sonar'ın yeni kodu ayırabilmesi için tüm geçmiş
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Test, coverage and SonarCloud
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "SONAR_TOKEN secret'ı tanımlı değil. Organizasyon yöneticisinin repoya eklemesi gerekir."
+            exit 1
+          fi
+          mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
