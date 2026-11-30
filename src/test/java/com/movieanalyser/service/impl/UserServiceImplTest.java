@@ -79,6 +79,15 @@ class UserServiceImplTest {
     }
 
     @Test
+    void registerRejectsPasswordShorterThanEight() {
+        BusinessRuleException error = assertThrows(BusinessRuleException.class,
+                () -> service.register("seyma", "seyma@example.com", "1234567"));
+
+        assertEquals("parola en az 8 karakter olmalı", error.getMessage());
+        verifyNoInteractions(users, hasher);
+    }
+
+    @Test
     void registerRejectsInvalidUsernameAsBusinessRule() {
         when(hasher.hash("gizli-parola")).thenReturn(HASH);
 

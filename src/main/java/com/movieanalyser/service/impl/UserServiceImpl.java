@@ -50,6 +50,9 @@ public class UserServiceImpl implements UserService {
         if (rawPassword == null || rawPassword.isBlank()) {
             throw new BusinessRuleException("parola boş olamaz");
         }
+        if (rawPassword.length() < MIN_PASSWORD_LENGTH) {
+            throw new BusinessRuleException("parola en az " + MIN_PASSWORD_LENGTH + " karakter olmalı");
+        }
         User user = applyRules(() -> User.create(username, email, hasher.hash(rawPassword), clock.instant()));
         if (users.findByUsername(user.getUsername()).isPresent()) {
             throw new ConflictException("Bu kullanıcı adı alınmış");
