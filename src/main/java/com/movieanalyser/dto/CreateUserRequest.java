@@ -22,6 +22,6 @@ public record CreateUserRequest(
         String email,
 
         @NotBlank
-        @Size(max = 100)
+        @Size(min = 8, max = 100, message = "parola en az 8, en fazla 100 karakter olmalı")
         String password) {
 }
