@@ -1,4 +1,4 @@
-package com.movieanalyser.exception.mapper;
+package com.movieanalyser.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import jakarta.ws.rs.BadRequestException;
+import com.movieanalyser.exception.BusinessRuleException;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.ext.Provider;
 import jakarta.ws.rs.ext.ReaderInterceptorContext;
@@ -19,15 +19,16 @@ class RequestBodyReadInterceptorTest {
     private final RequestBodyReadInterceptor interceptor = new RequestBodyReadInterceptor();
 
     @Test
-    void unreadableBodyBecomesBadRequest() throws IOException {
+    void unreadableBodyBecomesBusinessRuleErrorWithTurkishMessage() throws IOException {
         ReaderInterceptorContext context = mock(ReaderInterceptorContext.class);
         ProcessingException cause = new ProcessingException("Error deserializing object from entity stream.");
         when(context.proceed()).thenThrow(cause);
 
-        BadRequestException exception = assertThrows(BadRequestException.class,
+        // BusinessRuleException 400 ve mesajıyla döner; BadRequestException'ın mesajı istemciye gitmiyordu
+        BusinessRuleException exception = assertThrows(BusinessRuleException.class,
                 () -> interceptor.aroundReadFrom(context));
 
-        assertEquals(400, exception.getResponse().getStatus());
+        assertEquals(RequestBodyReadInterceptor.MESSAGE, exception.getMessage());
         assertSame(cause, exception.getCause());
     }
 

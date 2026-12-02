@@ -3,7 +3,11 @@ package com.movieanalyser.dto;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import jakarta.validation.Constraint;
+import com.movieanalyser.controller.MovieResource;
+import com.movieanalyser.controller.ReviewResource;
 import java.lang.annotation.Annotation;
+import java.lang.reflect.Method;
+import java.lang.reflect.Parameter;
 import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +36,28 @@ class RequestValidationMessagesTest {
                     if (isConstraint(annotation) && message(annotation).startsWith("{")) {
                         defaults.add(request.getSimpleName() + "." + component.getName()
                                 + " @" + annotation.annotationType().getSimpleName());
+                    }
+                }
+            }
+        }
+
+        assertTrue(defaults.isEmpty(), "Varsayılan mesaj kullanan kısıtlar: " + defaults);
+    }
+
+    // Gövde parametresi alan uç noktaları; yeni bir yazma uç noktası eklendiğinde buraya da eklenmeli.
+    private static final List<Class<?>> RESOURCES = List.of(MovieResource.class, ReviewResource.class);
+
+    @Test
+    void everyConstraintOnEndpointParametersHasExplicitMessage() throws ReflectiveOperationException {
+        List<String> defaults = new ArrayList<>();
+        for (Class<?> resource : RESOURCES) {
+            for (Method method : resource.getDeclaredMethods()) {
+                for (Parameter parameter : method.getParameters()) {
+                    for (Annotation annotation : parameter.getAnnotations()) {
+                        if (isConstraint(annotation) && message(annotation).startsWith("{")) {
+                            defaults.add(resource.getSimpleName() + "." + method.getName()
+                                    + " @" + annotation.annotationType().getSimpleName());
+                        }
                     }
                 }
             }
