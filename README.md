@@ -113,6 +113,8 @@ docker compose ps    # STATUS sütununda "healthy" görünmeli
 
 İlk çalıştırmada iki kullanıcı otomatik oluşturulur: uygulama kullanıcısı (`DB_USER`) yalnızca `DB_NAME` veritabanında, test kullanıcısı (`DB_TEST_USER`) yalnızca entegrasyon testlerinin kullandığı test veritabanında (`DB_NAME` + `_test`) yetkilidir. Sunucu ortamında `DB_TEST_USER` boş bırakılırsa test kullanıcısı oluşturulmaz.
 
+`SEED_ON_START=true` ise uygulama, veritabanında `admin` kullanıcısı yokken bir kez örnek veri yazar: bir yönetici (`admin`), iki kullanıcı (`seyma`, `ela`), altı film ve birkaç yorum. Hepsinin parolası `Sifre1234`. Yönetici rolü `ADMIN`, diğerleri `USER`. Veri varsa yeniden yazılmaz. Entegrasyon testleri bu bayrağı kapatır.
+
 > Bilgisayarınızda kurulu bir MongoDB servisi 27017 portunu kullanıyorsa `.env` içindeki `DB_PORT` değerini değiştirin (örneğin `27018`).
 
 ### 3. Ortam değişkenlerini kabuğa yükleme
