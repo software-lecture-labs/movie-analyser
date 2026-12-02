@@ -48,7 +48,8 @@ public class ReviewResource {
 
     /** Başarılı olursa 201 ve yeni yorumun adresi ({@code Location}) döner. */
     @POST
-    public Response create(@Valid @NotNull CreateReviewRequest request, @Context UriInfo uriInfo) {
+    public Response create(@Valid @NotNull(message = "boş olamaz") CreateReviewRequest request,
+                           @Context UriInfo uriInfo) {
         Review review = reviews.addReview(request.userId(), request.movieId(), request.rating(), request.comment());
         // UriBuilder yol sonundaki "/" ile çift "/" oluşmasını engeller
         URI location = uriInfo.getAbsolutePathBuilder().path(String.valueOf(review.getId())).build();
@@ -63,7 +64,8 @@ public class ReviewResource {
 
     @PUT
     @Path("/{id}")
-    public ReviewResponse update(@PathParam("id") String id, @Valid @NotNull UpdateReviewRequest request) {
+    public ReviewResponse update(@PathParam("id") String id,
+                                 @Valid @NotNull(message = "boş olamaz") UpdateReviewRequest request) {
         return ReviewMapper.toResponse(reviews.updateReview(id, request.rating(), request.comment()));
     }
 

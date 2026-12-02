@@ -78,11 +78,25 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- REST entegrasyon testleri JSON okur; API jar'ı yalnızca arayüzdür -->
+        <!-- JSON-B ve Bean Validation uygulamaları: Payara çalışma zamanında sağlar, testlerde gerçek
+             serileştirme ve doğrulama için gerekir. Yasson, entegrasyon testlerinin JSON-P
+             okuması için parsson'u da getirir. -->
         <dependency>
-            <groupId>org.eclipse.parsson</groupId>
-            <artifactId>parsson</artifactId>
-            <version>1.1.5</version>
+            <groupId>org.eclipse</groupId>
+            <artifactId>yasson</artifactId>
+            <version>3.0.4</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.hibernate.validator</groupId>
+            <artifactId>hibernate-validator</artifactId>
+            <version>8.0.3.Final</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.expressly</groupId>
+            <artifactId>expressly</artifactId>
+            <version>5.0.0</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
