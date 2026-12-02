@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * Uygulama ilk açıldığında yüklenebilecek örnek kullanıcı, film ve yorumlar.
- * Parola düz metindir; kayıt sırasında hash'lenir. Hepsi aynı demo parolayı kullanır.
+ * Parola düz metindir; kayıt sırasında hash'lenir. Hepsi aynı deneme parolasını kullanır.
  */
 public final class SampleData {
 

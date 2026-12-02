@@ -10,6 +10,7 @@ import jakarta.data.page.PageRequest;
 import jakarta.data.repository.CrudRepository;
 import jakarta.data.repository.Repository;
 import java.lang.reflect.Method;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -31,6 +32,13 @@ class MovieRepositoryTest {
         Method method = MovieRepository.class.getMethod(SEARCH_METHOD, String.class, PageRequest.class);
 
         assertEquals(Page.class, method.getReturnType());
+    }
+
+    @Test
+    void exactTitleLookupReturnsAnOptionalMovie() throws NoSuchMethodException {
+        Method method = MovieRepository.class.getMethod("findByTitleLower", String.class);
+
+        assertEquals(Optional.class, method.getReturnType());
     }
 
     @Test
