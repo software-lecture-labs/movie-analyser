@@ -77,6 +77,27 @@ class UserServiceImplTest {
     @Test
     void registerRejectsBlankPasswordBeforeTouchingStore() {
         assertThrows(BusinessRuleException.class, () -> service.register("seyma", "seyma@example.com", "  "));
+        assertThrows(BusinessRuleException.class, () -> service.register("seyma", "seyma@example.com", null));
+        verifyNoInteractions(users, hasher);
+    }
+
+    @Test
+    void registerAcceptsPasswordOfExactlyEightCharacters() {
+        when(hasher.hash("12345678")).thenReturn(HASH);
+        when(users.findByUsername("seyma")).thenReturn(Optional.empty());
+        when(users.findByEmail("seyma@example.com")).thenReturn(Optional.empty());
+        when(users.save(any(User.class))).thenAnswer(call -> call.getArgument(0));
+
+        User saved = service.register("seyma", "seyma@example.com", "12345678");
+
+        assertEquals(HASH, saved.getPasswordHash());
+        verify(hasher).hash("12345678");
+    }
+
+    @Test
+    void registerRejectsInvalidEmailWithoutHashing() {
+        assertThrows(BusinessRuleException.class,
+                () -> service.register("seyma", "not-an-email", "gizli-parola"));
         verifyNoInteractions(users, hasher);
     }
 
@@ -129,8 +150,23 @@ class UserServiceImplTest {
     }
 
     @Test
+    void registerRethrowsWriteErrorsThatAreNotDuplicateKeys() {
+        when(hasher.hash("gizli-parola")).thenReturn(HASH);
+        when(users.findByUsername("seyma")).thenReturn(Optional.empty());
+        when(users.findByEmail("seyma@example.com")).thenReturn(Optional.empty());
+        MongoWriteException failure = new MongoWriteException(
+                new WriteError(1, "connection", new BsonDocument()), new ServerAddress());
+        when(users.save(any(User.class))).thenThrow(failure);
+
+        assertSame(failure, assertThrows(MongoWriteException.class,
+                () -> service.register("seyma", "seyma@example.com", "gizli-parola")));
+    }
+
+    @Test
     void getRejectsMalformedIdWithoutTouchingRepository() {
-        assertThrows(ResourceNotFoundException.class, () -> service.getUser("abc"));
+        ResourceNotFoundException error = assertThrows(ResourceNotFoundException.class, () -> service.getUser("abc"));
+
+        assertEquals("Kullanıcı bulunamadı: abc", error.getMessage());
         verifyNoInteractions(users);
     }
 
@@ -165,6 +201,16 @@ class UserServiceImplTest {
     @Test
     void listRejectsInvalidPage() {
         assertThrows(BusinessRuleException.class, () -> service.listUsers(0, 10));
+        verifyNoInteractions(users);
+    }
+
+    @Test
+    void listRejectsInvalidSize() {
+        BusinessRuleException error = assertThrows(BusinessRuleException.class,
+                () -> service.listUsers(1, Paging.MAX_SIZE + 1));
+
+        assertEquals("size 1 ile " + Paging.MAX_SIZE + " arasında olmalı, gelen: " + (Paging.MAX_SIZE + 1),
+                error.getMessage());
         verifyNoInteractions(users);
     }
 

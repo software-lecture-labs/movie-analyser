@@ -59,6 +59,19 @@ class MovieServiceImplTest {
         ArgumentCaptor<Movie> captor = ArgumentCaptor.forClass(Movie.class);
         verify(movies).save(captor.capture());
         assertEquals("Inception", captor.getValue().getTitle());
+        assertEquals("inception", captor.getValue().getTitleLower());
+    }
+
+    @Test
+    void addTrimsDirectorAndKeepsDescriptionAndPoster() {
+        when(movies.save(any(Movie.class))).thenAnswer(call -> call.getArgument(0));
+
+        Movie saved = service.addMovie("  Inception ", "  Nolan  ", 2010, "özet", "https://img.example/a.png", null);
+
+        assertEquals("Inception", saved.getTitle());
+        assertEquals("Nolan", saved.getDirector());
+        assertEquals("özet", saved.getDescription());
+        assertEquals("https://img.example/a.png", saved.getPosterUrl());
     }
 
     @Test
@@ -88,7 +101,11 @@ class MovieServiceImplTest {
 
     @Test
     void addRejectsYearTooFarInFuture() {
-        assertThrows(BusinessRuleException.class, () -> service.addMovie("Çok ileri", "Biri", 2032, null, null, null));
+        BusinessRuleException error = assertThrows(BusinessRuleException.class,
+                () -> service.addMovie("Çok ileri", "Biri", 2032, null, null, null));
+
+        assertEquals("releaseYear 1888 ile 2031 arasında olmalı, gelen: 2032", error.getMessage());
+        verifyNoInteractions(movies);
     }
 
     @Test
@@ -164,6 +181,13 @@ class MovieServiceImplTest {
     }
 
     @Test
+    void listRejectsOversizedPage() {
+        assertThrows(BusinessRuleException.class,
+                () -> service.listMovies(1, Paging.MAX_SIZE + 1, MovieSort.TITLE, null));
+        verifyNoInteractions(movies);
+    }
+
+    @Test
     void searchNormalizesQueryLikeStoredTitles() {
         when(movies.findByTitleLowerContainsOrderByTitleLowerAscIdAsc(any(), any())).thenReturn(page);
 
@@ -176,6 +200,7 @@ class MovieServiceImplTest {
     @Test
     void searchRejectsBlankQuery() {
         assertThrows(BusinessRuleException.class, () -> service.searchMovies("  ", 1, 20));
+        assertThrows(BusinessRuleException.class, () -> service.searchMovies(null, 1, 20));
         verifyNoInteractions(movies);
     }
 }
