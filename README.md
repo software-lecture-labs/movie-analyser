@@ -145,6 +145,8 @@ Geliştirme aşamasında; tam uç nokta tablosu ileride eklenecek. Bütün yolla
 | `POST` | `/movies` | Film ekler; `genres` isteğe bağlı, en fazla 3 tür kodu (ör. `["drama", "thriller"]`) |
 | `GET` | `/movies/{id}` | Tek film |
 | `GET` | `/movies/search?q=` | Başlıkta arama |
+| `GET` | `/movies/popular?days=&size=` | Son `days` günde (varsayılan 7, en fazla 365) en çok yorum alan `size` film (varsayılan 10, en fazla 50); her biri `reviewCount` ile |
+| `GET` | `/movies/{id}/rating-distribution` | 1'den 10'a her puan için yorum sayısı (`counts`) ve toplam (`total`) |
 | `GET` | `/genres` | Tür kodları ve Türkçe adları (ör. `{"code": "science_fiction", "label": "Bilim Kurgu"}`) |
 
 Bilinmeyen bir tür kodu `400` döner; mesajda geçerli kodlar listelenir.
