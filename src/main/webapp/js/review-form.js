@@ -4,8 +4,6 @@
   'use strict';
 
   const logic = window.ReviewFormLogic;
-  // Sayfa /<uygulama>/review.html altında; API aynı uygulamanın /api yolunda
-  const API = 'api';
   const RECENT_REVIEW_COUNT = 5;
 
   const el = {
@@ -29,24 +27,9 @@
     reviewsEmpty: document.getElementById('reviews-empty')
   };
 
-  /** JSON isteği gönderir; başarısız yanıtta {status, body} ile hata fırlatır. */
-  async function request(method, path, body) {
-    let response;
-    try {
-      response = await fetch(API + path, {
-        method: method,
-        headers: body ? { 'Content-Type': 'application/json' } : {},
-        body: body ? JSON.stringify(body) : undefined
-      });
-    } catch (networkError) {
-      throw { status: 0, body: null };
-    }
-    const text = await response.text();
-    const data = text ? JSON.parse(text) : null;
-    if (!response.ok) {
-      throw { status: response.status, body: data };
-    }
-    return data;
+  /** JSON isteği ortak API yardımcısıyla (js/api.js) gönderilir; hata {status, body} olarak fırlatılır. */
+  function request(method, path, body) {
+    return window.Api.send(method, path, body);
   }
 
   function showMessage(text, kind) {
