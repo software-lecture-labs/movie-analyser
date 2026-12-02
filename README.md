@@ -137,6 +137,14 @@ Geliştirme aşamasında.
 
 Geliştirme aşamasında; tam uç nokta tablosu ileride eklenecek. Bütün yollar `/movie-analyser/api` altındadır.
 
+### Kullanıcılar
+
+| Metot | Yol | Açıklama |
+|---|---|---|
+| `POST` | `/users/register` | Kullanıcı kaydeder (`username`, `email`, `password`). Başarılıysa `201` ve `Location: /users/{id}`. Parola yanıtta dönmez. Aynı kullanıcı adı veya e-posta `409`. |
+| `GET` | `/users/{id}` | Tek kullanıcı |
+| `GET` | `/users?page=&size=` | Kullanıcılar, kullanıcı adına göre. `page` varsayılan 1, `size` varsayılan 20. |
+
 ### Yorumlar
 
 | Metot | Yol | Açıklama |
