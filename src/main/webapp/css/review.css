@@ -294,7 +294,7 @@ button:disabled {
 
 .review-rating {
   font-weight: 800;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .review-comment {
