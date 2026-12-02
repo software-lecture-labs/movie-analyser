@@ -58,6 +58,14 @@ class MongoIndexesTest {
     }
 
     @Test
+    void reviewsHasCreatedIndexForRecentFeed() {
+        IndexModel index = findByName(MongoIndexes.REVIEWS, "ix_reviews_created");
+
+        // Son yorumlar akışı tüm yorumları en yeni önce sıralar
+        assertEquals(new Document("createdAt", -1).append("_id", -1).toJson(), keysOf(index));
+    }
+
+    @Test
     void moviesHasTitleIndexForSortedListing() {
         IndexModel index = findByName(MongoIndexes.MOVIES, "ix_movies_title");
 
@@ -79,6 +87,14 @@ class MongoIndexesTest {
 
         assertEquals(new Document("releaseYear", -1).append("titleLower", 1).append("_id", 1).toJson(),
                 keysOf(index));
+    }
+
+    @Test
+    void moviesHasGenreIndexForFilteredListing() {
+        IndexModel index = findByName(MongoIndexes.MOVIES, "ix_movies_genre_title");
+
+        // ?genre= filtresi türe göre daraltır, varsayılan sıra başlık
+        assertEquals(new Document("genres", 1).append("titleLower", 1).append("_id", 1).toJson(), keysOf(index));
     }
 
     @Test

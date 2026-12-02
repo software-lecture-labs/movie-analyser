@@ -53,7 +53,7 @@ class MovieServiceImplTest {
         Movie stored = Movie.create("Inception", "Christopher Nolan", 2010, "Rüya", null);
         when(movies.save(any(Movie.class))).thenReturn(stored);
 
-        Movie result = service.addMovie("  Inception ", "Christopher Nolan", 2010, "Rüya", null);
+        Movie result = service.addMovie("  Inception ", "Christopher Nolan", 2010, "Rüya", null, null);
 
         assertSame(stored, result);
         ArgumentCaptor<Movie> captor = ArgumentCaptor.forClass(Movie.class);
@@ -63,32 +63,32 @@ class MovieServiceImplTest {
 
     @Test
     void addRejectsBlankTitle() {
-        assertThrows(BusinessRuleException.class, () -> service.addMovie(" ", "Nolan", 2010, null, null));
+        assertThrows(BusinessRuleException.class, () -> service.addMovie(" ", "Nolan", 2010, null, null, null));
         verifyNoInteractions(movies);
     }
 
     @Test
     void addRejectsBlankDirector() {
-        assertThrows(BusinessRuleException.class, () -> service.addMovie("Inception", null, 2010, null, null));
+        assertThrows(BusinessRuleException.class, () -> service.addMovie("Inception", null, 2010, null, null, null));
         verifyNoInteractions(movies);
     }
 
     @Test
     void addRejectsYearBeforeFirstFilm() {
-        assertThrows(BusinessRuleException.class, () -> service.addMovie("Eski", "Biri", 1887, null, null));
+        assertThrows(BusinessRuleException.class, () -> service.addMovie("Eski", "Biri", 1887, null, null, null));
     }
 
     @Test
     void addAcceptsYearBoundaries() {
         when(movies.save(any(Movie.class))).thenAnswer(call -> call.getArgument(0));
 
-        assertEquals(1888, service.addMovie("İlk", "Le Prince", 1888, null, null).getReleaseYear());
-        assertEquals(2031, service.addMovie("Gelecek", "Biri", 2031, null, null).getReleaseYear());
+        assertEquals(1888, service.addMovie("İlk", "Le Prince", 1888, null, null, null).getReleaseYear());
+        assertEquals(2031, service.addMovie("Gelecek", "Biri", 2031, null, null, null).getReleaseYear());
     }
 
     @Test
     void addRejectsYearTooFarInFuture() {
-        assertThrows(BusinessRuleException.class, () -> service.addMovie("Çok ileri", "Biri", 2032, null, null));
+        assertThrows(BusinessRuleException.class, () -> service.addMovie("Çok ileri", "Biri", 2032, null, null, null));
     }
 
     @Test
@@ -117,7 +117,7 @@ class MovieServiceImplTest {
     void listUsesRequestedPageSortedByTitle() {
         when(movies.findAll(any(PageRequest.class), any(Order.class))).thenReturn(page);
 
-        assertSame(page, service.listMovies(2, 10, MovieSort.TITLE));
+        assertSame(page, service.listMovies(2, 10, MovieSort.TITLE, null));
 
         ArgumentCaptor<PageRequest> request = ArgumentCaptor.forClass(PageRequest.class);
         ArgumentCaptor<Order<Movie>> order = ArgumentCaptor.forClass(Order.class);
@@ -132,7 +132,7 @@ class MovieServiceImplTest {
     void listByRatingPutsHighestRatedFirst() {
         when(movies.findAll(any(PageRequest.class), any(Order.class))).thenReturn(page);
 
-        service.listMovies(1, 20, MovieSort.RATING);
+        service.listMovies(1, 20, MovieSort.RATING, null);
 
         ArgumentCaptor<Order<Movie>> order = ArgumentCaptor.forClass(Order.class);
         verify(movies).findAll(any(PageRequest.class), order.capture());
@@ -148,7 +148,7 @@ class MovieServiceImplTest {
     void listByYearPutsNewestFirst() {
         when(movies.findAll(any(PageRequest.class), any(Order.class))).thenReturn(page);
 
-        service.listMovies(1, 20, MovieSort.YEAR);
+        service.listMovies(1, 20, MovieSort.YEAR, null);
 
         ArgumentCaptor<Order<Movie>> order = ArgumentCaptor.forClass(Order.class);
         verify(movies).findAll(any(PageRequest.class), order.capture());
@@ -159,7 +159,7 @@ class MovieServiceImplTest {
 
     @Test
     void listRejectsInvalidPageWithoutTouchingRepository() {
-        assertThrows(BusinessRuleException.class, () -> service.listMovies(0, 10, MovieSort.TITLE));
+        assertThrows(BusinessRuleException.class, () -> service.listMovies(0, 10, MovieSort.TITLE, null));
         verifyNoInteractions(movies);
     }
 
