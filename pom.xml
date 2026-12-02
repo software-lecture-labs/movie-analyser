@@ -27,6 +27,11 @@
         <mockito.version>5.17.0</mockito.version>
         <failsafe.plugin.version>3.5.6</failsafe.plugin.version>
         <jacoco.plugin.version>0.8.14</jacoco.plugin.version>
+        <!-- Maven tarayıcısı sonar-project.properties okumaz; Sonar ayarları buradan gider. -->
+        <sonar.projectKey>software-lecture-labs_movie-analyser</sonar.projectKey>
+        <sonar.organization>software-lecture-labs</sonar.organization>
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+        <sonar.coverage.jacoco.xmlReportPaths>target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
         <!-- Entegrasyon testleri (*IT) çalışan bir MongoDB gerektirir; -DskipITs=false ile çalıştırın -->
         <skipITs>true</skipITs>
     </properties>
