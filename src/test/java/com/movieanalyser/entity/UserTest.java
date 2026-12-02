@@ -28,6 +28,14 @@ class UserTest {
     }
 
     @Test
+    void storedUserWithoutRoleIsTreatedAsUser() {
+        User user = User.create(USERNAME, EMAIL, HASH, NOW);
+        user.withoutStoredRole();
+
+        assertEquals(Role.USER, user.getRole());
+    }
+
+    @Test
     void createCanAssignAdmin() {
         User user = User.create(USERNAME, EMAIL, HASH, NOW, Role.ADMIN);
 

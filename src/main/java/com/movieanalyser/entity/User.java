@@ -127,8 +127,17 @@ public class User {
         return passwordHash;
     }
 
+    /**
+     * Eski kayıtlarda bu alan yoktur. Okununca {@link Role#USER} döner;
+     * yanıtta {@code null} rol çıkmaz.
+     */
     public Role getRole() {
-        return role;
+        return role == null ? Role.USER : role;
+    }
+
+    /** Eski belgede rol alanı yoktur; test bu durumu kurar. */
+    void withoutStoredRole() {
+        role = null;
     }
 
     public Instant getCreatedAt() {
