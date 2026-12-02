@@ -156,7 +156,7 @@ Bilinmeyen bir tür kodu `400` döner; mesajda geçerli kodlar listelenir.
 | Metot | Yol | Açıklama |
 |---|---|---|
 | `POST` | `/users/register` | Kullanıcı kaydeder (`username`, `email`, `password`). Başarılıysa `201` ve `Location: /users/{id}`. Yanıtta e-posta vardır, parola yoktur. Aynı kullanıcı adı veya e-posta `409`. |
-| `GET` | `/users/{id}` | Tek kullanıcı (`id`, `username`, `createdAt`). E-posta dönmez. |
+| `GET` | `/users/{id}` | Tek kullanıcı (`id`, `username`, `role`, `createdAt`). E-posta dönmez. |
 | `GET` | `/users?page=&size=` | Kullanıcılar, kullanıcı adına göre. E-posta dönmez. `page` varsayılan 1, `size` varsayılan 20. |
 
 ### Yorumlar

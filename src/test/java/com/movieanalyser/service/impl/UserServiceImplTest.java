@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import com.mongodb.MongoWriteException;
 import com.mongodb.ServerAddress;
 import com.mongodb.WriteError;
+import com.movieanalyser.entity.Role;
 import com.movieanalyser.entity.User;
 import com.movieanalyser.exception.BusinessRuleException;
 import com.movieanalyser.exception.ConflictException;
@@ -68,6 +69,7 @@ class UserServiceImplTest {
         assertEquals("seyma", saved.getUsername());
         assertEquals("seyma@example.com", saved.getEmail());
         assertEquals(HASH, saved.getPasswordHash());
+        assertEquals(Role.USER, saved.getRole());
         assertEquals(NOW, saved.getCreatedAt());
         verify(hasher).hash("gizli-parola");
     }

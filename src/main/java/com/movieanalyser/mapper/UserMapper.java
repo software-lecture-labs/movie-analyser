@@ -19,6 +19,7 @@ public final class UserMapper {
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
+                user.getRole(),
                 user.getCreatedAt());
     }
 
@@ -27,6 +28,7 @@ public final class UserMapper {
         return new UserSummaryResponse(
                 user.getId(),
                 user.getUsername(),
+                user.getRole(),
                 user.getCreatedAt());
     }
 }

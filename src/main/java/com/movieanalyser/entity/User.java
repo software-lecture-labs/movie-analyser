@@ -15,6 +15,7 @@ import org.eclipse.jnosql.databases.mongodb.mapping.ObjectIdConverter;
  * Kayıtlı kullanıcı; "users" koleksiyonunda saklanır.
  * Kullanıcı adı ve e-posta benzersizdir, bu unique index'lerle sağlanır. Düz parola
  * hiçbir zaman saklanmaz, yalnızca parola hash'leyicinin ürettiği hash saklanır.
+ * Kayıt {@link Role#USER} olur.
  */
 @Entity("users")
 public class User {
@@ -43,6 +44,9 @@ public class User {
     private String passwordHash;
 
     @Column
+    private Role role;
+
+    @Column
     @Convert(InstantDateConverter.class)
     private Instant createdAt;
 
@@ -50,9 +54,17 @@ public class User {
 
     /**
      * Yeni bir kullanıcı oluşturur. Kullanıcı kaydedilene kadar id null kalır.
+     * Rol verilmezse {@link Role#USER} atanır.
      * Kullanıcı adı ve e-posta, kontrol edilip saklanmadan önce baştaki/sondaki boşluklardan arındırılır.
      */
     public static User create(String username, String email, String passwordHash, Instant now) {
+        return create(username, email, passwordHash, now, Role.USER);
+    }
+
+    /**
+     * Rolü açıkça verilen kullanıcı. {@code role} boş olamaz.
+     */
+    public static User create(String username, String email, String passwordHash, Instant now, Role role) {
         String cleanUsername = requireNotBlank(username, "username");
         // E-posta küçük harfle saklanır; böylece Selim@example.com ile selim@Example.com aynı
         // değer olur ve unique index ikisini de yakalar. Locale.ROOT, Türkçe yerel ayarda
@@ -62,11 +74,13 @@ public class User {
         validateUsername(cleanUsername);
         validateEmail(cleanEmail);
         Objects.requireNonNull(now, "now");
+        Objects.requireNonNull(role, "role");
 
         User user = new User();
         user.username = cleanUsername;
         user.email = cleanEmail;
         user.passwordHash = passwordHash;
+        user.role = role;
         // MongoDB tarihleri milisaniye hassasiyetinde saklar; yuvarlamak bellekteki değeri
         // veritabanından okunan değerle aynı tutar.
         user.createdAt = now.truncatedTo(ChronoUnit.MILLIS);
@@ -111,6 +125,19 @@ public class User {
 
     public String getPasswordHash() {
         return passwordHash;
+    }
+
+    /**
+     * Eski kayıtlarda bu alan yoktur. Okununca {@link Role#USER} döner;
+     * yanıtta {@code null} rol çıkmaz.
+     */
+    public Role getRole() {
+        return role == null ? Role.USER : role;
+    }
+
+    /** Eski belgede rol alanı yoktur; test bu durumu kurar. */
+    void withoutStoredRole() {
+        role = null;
     }
 
     public Instant getCreatedAt() {
