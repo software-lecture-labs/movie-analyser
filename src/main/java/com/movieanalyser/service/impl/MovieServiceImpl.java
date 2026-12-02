@@ -1,6 +1,7 @@
 package com.movieanalyser.service.impl;
 
 import com.movieanalyser.entity.EntityIds;
+import com.movieanalyser.entity.Genre;
 import com.movieanalyser.entity.Movie;
 import com.movieanalyser.exception.BusinessRuleException;
 import com.movieanalyser.exception.ResourceNotFoundException;
@@ -10,10 +11,12 @@ import com.movieanalyser.service.MovieSort;
 import jakarta.data.Order;
 import jakarta.data.Sort;
 import jakarta.data.page.Page;
+import jakarta.data.page.PageRequest;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * Film kurallarını uygular ve okuma/yazmayı {@link MovieRepository}'ye bırakır.
@@ -50,7 +53,8 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
-    public Movie addMovie(String title, String director, int releaseYear, String description, String posterUrl) {
+    public Movie addMovie(String title, String director, int releaseYear, String description, String posterUrl,
+                          List<String> genres) {
         requireText(title, "title");
         requireText(director, "director");
         int latestYear = LocalDate.now(clock).getYear() + MAX_YEARS_AHEAD;
@@ -58,7 +62,8 @@ public class MovieServiceImpl implements MovieService {
             throw new BusinessRuleException("releaseYear " + FIRST_FILM_YEAR + " ile " + latestYear
                     + " arasında olmalı, gelen: " + releaseYear);
         }
-        return movies.save(Movie.create(title.trim(), director.trim(), releaseYear, description, posterUrl));
+        List<Genre> parsed = genres == null ? List.of() : genres.stream().map(MovieServiceImpl::genre).toList();
+        return movies.save(Movie.create(title.trim(), director.trim(), releaseYear, description, posterUrl, parsed));
     }
 
     @Override
@@ -70,13 +75,17 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
-    public Page<Movie> listMovies(int page, int size, MovieSort sort) {
+    public Page<Movie> listMovies(int page, int size, MovieSort sort, String genre) {
+        PageRequest request = Paging.of(page, size);
         Order<Movie> order = switch (sort) {
             case RATING -> BY_RATING;
             case YEAR -> BY_YEAR;
             case TITLE -> BY_TITLE;
         };
-        return movies.findAll(Paging.of(page, size), order);
+        if (genre == null || genre.isBlank()) {
+            return movies.findAll(request, order);
+        }
+        return movies.findByGenres(genre(genre).code(), request, order);
     }
 
     @Override
@@ -87,7 +96,16 @@ public class MovieServiceImpl implements MovieService {
                 Movie.normalizeTitle(query), Paging.of(page, size));
     }
 
-    private static void requireText(String value, String name) {
+    /** Bilinmeyen tür kodu istemci hatasıdır (400); mesaj geçerli kodları listeler. */
+    private static Genre genre(String code) {
+        try {
+            return Genre.fromCode(code);
+        } catch (IllegalArgumentException e) {
+            throw new BusinessRuleException(e.getMessage(), e);
+        }
+    }
+
+        private static void requireText(String value, String name) {
         if (value == null || value.isBlank()) {
             throw new BusinessRuleException(name + " boş olamaz");
         }
