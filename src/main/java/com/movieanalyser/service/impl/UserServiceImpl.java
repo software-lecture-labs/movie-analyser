@@ -29,6 +29,10 @@ public class UserServiceImpl implements UserService {
     // Liste sırası: kullanıcı adı, aynı adlarda id; sayfalar arasında kayma olmasın diye
     private static final Order<User> BY_USERNAME = Order.by(Sort.asc("username"), Sort.asc("id"));
 
+    // User.create parola hash'inin boş olmadığını da kontrol eder. Asıl hash pahalı olduğu için
+    // önce bu değerle ad ve e-posta doğrulanır; bu ara kullanıcı kaydedilmez.
+    private static final String VALIDATION_HASH = "pending";
+
     private UserRepository users;
     private PasswordHasher hasher;
     private Clock clock;
@@ -53,13 +57,16 @@ public class UserServiceImpl implements UserService {
         if (rawPassword.length() < MIN_PASSWORD_LENGTH) {
             throw new BusinessRuleException("parola en az " + MIN_PASSWORD_LENGTH + " karakter olmalı");
         }
-        User user = applyRules(() -> User.create(username, email, hasher.hash(rawPassword), clock.instant()));
-        if (users.findByUsername(user.getUsername()).isPresent()) {
+        // PBKDF2 bilerek yavaş. Ad veya e-posta doluysa hash hesaplanmadan çakışma dönülür.
+        User normalized = applyRules(() -> User.create(username, email, VALIDATION_HASH, clock.instant()));
+        if (users.findByUsername(normalized.getUsername()).isPresent()) {
             throw new ConflictException("Bu kullanıcı adı alınmış");
         }
-        if (users.findByEmail(user.getEmail()).isPresent()) {
+        if (users.findByEmail(normalized.getEmail()).isPresent()) {
             throw new ConflictException("Bu e-posta adresi alınmış");
         }
+        User user = applyRules(() -> User.create(
+                normalized.getUsername(), normalized.getEmail(), hasher.hash(rawPassword), clock.instant()));
         try {
             return users.save(user);
         } catch (MongoWriteException e) {

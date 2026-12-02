@@ -89,25 +89,22 @@ class UserServiceImplTest {
 
     @Test
     void registerRejectsInvalidUsernameAsBusinessRule() {
-        when(hasher.hash("gizli-parola")).thenReturn(HASH);
-
         assertThrows(BusinessRuleException.class, () -> service.register("ab", "seyma@example.com", "gizli-parola"));
-        verify(users, never()).save(any());
+        verifyNoInteractions(users, hasher);
     }
 
     @Test
     void registerRejectsTakenUsername() {
-        when(hasher.hash("gizli-parola")).thenReturn(HASH);
         when(users.findByUsername("seyma")).thenReturn(Optional.of(existing("seyma", "baska@example.com")));
 
         assertThrows(ConflictException.class, () -> service.register("seyma", "seyma@example.com", "gizli-parola"));
         verify(users, never()).findByEmail(any());
         verify(users, never()).save(any());
+        verifyNoInteractions(hasher);
     }
 
     @Test
     void registerLooksUpEmailInLowerCaseAndRejectsTakenAddress() {
-        when(hasher.hash("gizli-parola")).thenReturn(HASH);
         when(users.findByUsername("seyma")).thenReturn(Optional.empty());
         when(users.findByEmail("seyma@example.com")).thenReturn(Optional.of(existing("baska", "seyma@example.com")));
 
@@ -116,6 +113,7 @@ class UserServiceImplTest {
 
         verify(users).findByEmail("seyma@example.com");
         verify(users, never()).save(any());
+        verifyNoInteractions(hasher);
     }
 
     @Test
