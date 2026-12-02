@@ -137,11 +137,24 @@ Geliştirme aşamasında.
 
 Geliştirme aşamasında; tam uç nokta tablosu ileride eklenecek. Bütün yollar `/movie-analyser/api` altındadır.
 
+### Filmler ve türler
+
+| Metot | Yol | Açıklama |
+|---|---|---|
+| `GET` | `/movies?page=&size=&sort=&genre=` | Filmler; `sort` = `title` (varsayılan), `rating` veya `year`; `genre` verilirse yalnızca o türdeki filmler |
+| `POST` | `/movies` | Film ekler; `genres` isteğe bağlı, en fazla 3 tür kodu (ör. `["drama", "thriller"]`) |
+| `GET` | `/movies/{id}` | Tek film |
+| `GET` | `/movies/search?q=` | Başlıkta arama |
+| `GET` | `/genres` | Tür kodları ve Türkçe adları (ör. `{"code": "science_fiction", "label": "Bilim Kurgu"}`) |
+
+Bilinmeyen bir tür kodu `400` döner; mesajda geçerli kodlar listelenir.
+
 ### Yorumlar
 
 | Metot | Yol | Açıklama |
 |---|---|---|
 | `POST` | `/reviews` | Yorum ekler (`userId`, `movieId`, `rating` 1-10, isteğe bağlı `comment`). Aynı kullanıcı aynı filme ikinci kez yorum yaparsa `409`. |
+| `GET` | `/reviews/recent?page=&size=` | Tüm filmlerdeki en yeni yorumlar; her yorumda film özeti (`title`, `releaseYear`, `posterUrl`, `genres`) ve kullanıcı adı |
 | `GET` | `/reviews/{id}` | Tek yorum |
 | `PUT` | `/reviews/{id}` | Yorumu günceller (`rating`, `comment`) |
 | `DELETE` | `/reviews/{id}` | Yorumu siler (`204`) |

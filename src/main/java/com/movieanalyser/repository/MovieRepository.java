@@ -1,6 +1,7 @@
 package com.movieanalyser.repository;
 
 import com.movieanalyser.entity.Movie;
+import jakarta.data.Order;
 import jakarta.data.page.Page;
 import jakarta.data.page.PageRequest;
 import jakarta.data.repository.CrudRepository;
@@ -28,4 +29,10 @@ public interface MovieRepository extends CrudRepository<Movie, String> {
      * Başlığında verilen (normalleştirilmiş) metin geçen filmlerin bir sayfası; başlığa göre sıralı.
      */
     Page<Movie> findByTitleLowerContainsOrderByTitleLowerAscIdAsc(String normalizedTitle, PageRequest pageRequest);
+
+    /**
+     * Türleri arasında verilen tür kodu bulunan filmlerin bir sayfası, istenen sırayla.
+     * MongoDB'de dizi alanında eşitlik, dizide o değerin bulunması demektir.
+     */
+    Page<Movie> findByGenres(String genreCode, PageRequest pageRequest, Order<Movie> order);
 }
