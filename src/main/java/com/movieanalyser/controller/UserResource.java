@@ -2,7 +2,7 @@ package com.movieanalyser.controller;
 
 import com.movieanalyser.dto.CreateUserRequest;
 import com.movieanalyser.dto.PageResponse;
-import com.movieanalyser.dto.UserResponse;
+import com.movieanalyser.dto.UserSummaryResponse;
 import com.movieanalyser.entity.User;
 import com.movieanalyser.mapper.PageMapper;
 import com.movieanalyser.mapper.UserMapper;
@@ -26,7 +26,8 @@ import java.net.URI;
 
 /**
  * Kullanıcı uç noktaları: {@code /api/users}. Kurallar serviste; burada yalnızca
- * istek/yanıt dönüşümü yapılır. Parola hash'i yanıta konmaz.
+ * istek/yanıt dönüşümü yapılır. Parola hash'i yanıta konmaz. E-posta yalnızca kayıt
+ * yanıtında döner; liste ve tek kullanıcı herkese açık olduğu için e-posta içermez.
  */
 @Path("/users")
 @RequestScoped
@@ -52,7 +53,8 @@ public class UserResource {
      */
     @POST
     @Path("/register")
-    public Response register(@Valid @NotNull CreateUserRequest request, @Context UriInfo uriInfo) {
+    public Response register(@Valid @NotNull(message = "boş olamaz") CreateUserRequest request,
+                             @Context UriInfo uriInfo) {
         User user = users.register(request.username(), request.email(), request.password());
         URI location = uriInfo.getBaseUriBuilder().path("users").path(String.valueOf(user.getId())).build();
         return Response.created(location).entity(UserMapper.toResponse(user)).build();
@@ -60,15 +62,16 @@ public class UserResource {
 
     /** {@code ?page=} varsayılan 1, {@code ?size=} varsayılan 20. Sıra kullanıcı adıdır. */
     @GET
-    public PageResponse<UserResponse> list(@QueryParam("page") String page, @QueryParam("size") String size) {
+    public PageResponse<UserSummaryResponse> list(@QueryParam("page") String page,
+                                                  @QueryParam("size") String size) {
         return PageMapper.toResponse(
                 users.listUsers(QueryParams.page(page), QueryParams.size(size)),
-                UserMapper::toResponse);
+                UserMapper::toSummary);
     }
 
     @GET
     @Path("/{id}")
-    public UserResponse get(@PathParam("id") String id) {
-        return UserMapper.toResponse(users.getUser(id));
+    public UserSummaryResponse get(@PathParam("id") String id) {
+        return UserMapper.toSummary(users.getUser(id));
     }
 }
