@@ -77,6 +77,14 @@
             <version>3.1.11</version>
             <scope>test</scope>
         </dependency>
+
+        <!-- REST entegrasyon testleri JSON okur; API jar'ı yalnızca arayüzdür -->
+        <dependency>
+            <groupId>org.eclipse.parsson</groupId>
+            <artifactId>parsson</artifactId>
+            <version>1.1.5</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -145,6 +153,9 @@
                 </executions>
             </plugin>
 
+            <!-- Entegrasyon testinden önce uygulama açılır, bitince kapanır. skipITs=true iken çalışmaz.
+                 Küme kapalı başlar: bu ortamda Hazelcast çoklu yayın soketi açılmıyor.
+                 DB_* sistem özellikleri kabuktaki uygulama veritabanını ezer; istekler test veritabanına gider. -->
             <plugin>
                 <groupId>fish.payara.maven.plugins</groupId>
                 <artifactId>payara-micro-maven-plugin</artifactId>
@@ -153,6 +164,49 @@
                     <payaraMicroVersion>${payara.micro.version}</payaraMicroVersion>
                     <deployWar>true</deployWar>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>start-for-integration-tests</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>start</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${skipITs}</skip>
+                            <contextRoot>movie-analyser</contextRoot>
+                            <daemon>true</daemon>
+                            <commandLineOptions>
+                                <commandLineOption>
+                                    <key>--nocluster</key>
+                                </commandLineOption>
+                            </commandLineOptions>
+                            <javaCommandLineOptions>
+                                <javaCommandLineOption>
+                                    <key>-DDB_NAME</key>
+                                    <value>${env.DB_NAME}_test</value>
+                                </javaCommandLineOption>
+                                <javaCommandLineOption>
+                                    <key>-DDB_USER</key>
+                                    <value>${env.DB_TEST_USER}</value>
+                                </javaCommandLineOption>
+                                <javaCommandLineOption>
+                                    <key>-DDB_PASSWORD</key>
+                                    <value>${env.DB_TEST_PASSWORD}</value>
+                                </javaCommandLineOption>
+                            </javaCommandLineOptions>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>stop-after-integration-tests</id>
+                        <phase>post-integration-test</phase>
+                        <goals>
+                            <goal>stop</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${skipITs}</skip>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

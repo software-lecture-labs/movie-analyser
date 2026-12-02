@@ -172,6 +172,10 @@ Entegrasyon testleri gerçek MongoDB replica set'ine karşı çalışır (transa
 mvn -B verify -DskipITs=false
 ```
 
+Bu komut Payara Micro'yu 8080 portunda açar, REST testlerini çalıştırır ve uygulamayı kapatır. Portun boş olması gerekir. Uygulama test veritabanına bağlanır (`DB_NAME` + `_test`, kullanıcı `DB_TEST_USER`); bunun için komuttan önce ortam değişkenleri yüklü olmalıdır. Küme kapalı başlar.
+
+Aynı isteklerin elle tekrarlanabileceği koleksiyon: `postman/movie-analyser.postman_collection.json`. Değişken `baseUrl` varsayılanı `http://localhost:8080/movie-analyser/api`.
+
 Testler uygulamanın veritabanını değil, ayrı bir test veritabanını (`DB_NAME` + `_test`, örneğin `movieanalyser_test`) kullanır ve yalnızca bu veritabanında yetkili ayrı bir test kullanıcısıyla (`DB_TEST_USER`) bağlanır; uygulama kullanıcısının test veritabanında, test kullanıcısının da uygulama veritabanında yetkisi yoktur. Her test kendi verisini oluşturup sonunda siler, yarıda kalan bir test de uygulama verisinde iz bırakmaz.
 
 **Test kullanıcısı eklenmeden önce kurulmuş ortamlar için (tek seferlik):** Kullanıcılar MongoDB volume'u ilk oluşturulurken tanımlanır. Daha önce `docker compose up` çalıştırdıysanız önce `.env` dosyanıza `DB_TEST_USER` ve `DB_TEST_PASSWORD` satırlarını ekleyin (bkz. `.env.example`), sonra aşağıdaki komutları bir kez çalıştırın (Windows PowerShell ve macOS / Linux'ta aynı). Betik test kullanıcısını oluşturur ve uygulama kullanıcısına daha önce verilmiş test veritabanı yetkisini geri alır; tekrar çalıştırmak zararsızdır.
