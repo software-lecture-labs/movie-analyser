@@ -154,6 +154,7 @@ Bilinmeyen bir tür kodu `400` döner; mesajda geçerli kodlar listelenir.
 | Metot | Yol | Açıklama |
 |---|---|---|
 | `POST` | `/reviews` | Yorum ekler (`userId`, `movieId`, `rating` 1-10, isteğe bağlı `comment`). Aynı kullanıcı aynı filme ikinci kez yorum yaparsa `409`. |
+| `GET` | `/reviews/recent?page=&size=` | Tüm filmlerdeki en yeni yorumlar; her yorumda film özeti (`title`, `releaseYear`, `posterUrl`, `genres`) ve kullanıcı adı |
 | `GET` | `/reviews/{id}` | Tek yorum |
 | `PUT` | `/reviews/{id}` | Yorumu günceller (`rating`, `comment`) |
 | `DELETE` | `/reviews/{id}` | Yorumu siler (`204`) |
