@@ -82,6 +82,14 @@ class MongoIndexesTest {
     }
 
     @Test
+    void moviesHasGenreIndexForFilteredListing() {
+        IndexModel index = findByName(MongoIndexes.MOVIES, "ix_movies_genre_title");
+
+        // ?genre= filtresi türe göre daraltır, varsayılan sıra başlık
+        assertEquals(new Document("genres", 1).append("titleLower", 1).append("_id", 1).toJson(), keysOf(index));
+    }
+
+    @Test
     void definitionsCoverOnlyKnownCollections() {
         assertEquals(Set.of(MongoIndexes.REVIEWS, MongoIndexes.USERS, MongoIndexes.MOVIES),
                 MongoIndexes.definitions().keySet());

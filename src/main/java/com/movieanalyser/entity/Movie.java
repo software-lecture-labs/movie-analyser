@@ -4,6 +4,9 @@ import jakarta.nosql.Column;
 import jakarta.nosql.Convert;
 import jakarta.nosql.Entity;
 import jakarta.nosql.Id;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.List;
 import java.util.Locale;
 import org.eclipse.jnosql.databases.mongodb.mapping.ObjectIdConverter;
 
@@ -41,6 +44,10 @@ public class Movie {
     @Column
     private String posterUrl;
 
+    // Tür kodları (Genre.code()), Genre sırasında ve tekrarsız; "?genre=" filtresi bu alanda arar
+    @Column
+    private List<String> genres;
+
     @Column
     private double averageRating;
 
@@ -54,7 +61,19 @@ public class Movie {
      */
     public static Movie create(String title, String director, int releaseYear,
                                String description, String posterUrl) {
+        return create(title, director, releaseYear, description, posterUrl, List.of());
+    }
+
+    /**
+     * Türleriyle birlikte yeni bir film oluşturur. Türler sabit bir sıraya konur ve tekrarlar atılır;
+     * {@code null} tür yok demektir.
+     */
+    public static Movie create(String title, String director, int releaseYear,
+                               String description, String posterUrl, Collection<Genre> genres) {
         Movie movie = new Movie();
+        movie.genres = genres == null || genres.isEmpty()
+                ? List.of()
+                : EnumSet.copyOf(genres).stream().map(Genre::code).toList();
         movie.title = title;
         movie.titleLower = normalizeTitle(title);
         movie.director = director;
@@ -103,6 +122,11 @@ public class Movie {
 
     public String getPosterUrl() {
         return posterUrl;
+    }
+
+    /** Filmin türleri; tür eklenmeden önce kaydedilmiş filmlerde boş liste. */
+    public List<Genre> getGenres() {
+        return genres == null ? List.of() : genres.stream().map(Genre::fromCode).toList();
     }
 
     public double getAverageRating() {
