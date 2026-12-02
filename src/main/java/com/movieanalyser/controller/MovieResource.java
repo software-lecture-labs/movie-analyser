@@ -47,12 +47,15 @@ public class MovieResource {
         // doğrudan kullanılmaz
     }
 
-    /** {@code ?page=} varsayılan 1, {@code ?size=} varsayılan 20, {@code ?sort=title|rating|year} varsayılan title. */
+    /**
+     * {@code ?page=} varsayılan 1, {@code ?size=} varsayılan 20, {@code ?sort=title|rating|year} varsayılan title,
+     * {@code ?genre=} tür kodu (ör. {@code drama}); verilmezse tüm filmler.
+     */
     @GET
     public PageResponse<MovieResponse> list(@QueryParam("page") String page, @QueryParam("size") String size,
-                                            @QueryParam("sort") String sort) {
+                                            @QueryParam("sort") String sort, @QueryParam("genre") String genre) {
         return PageMapper.toResponse(
-                movies.listMovies(QueryParams.page(page), QueryParams.size(size), MovieSort.from(sort)),
+                movies.listMovies(QueryParams.page(page), QueryParams.size(size), MovieSort.from(sort), genre),
                 MovieMapper::toResponse);
     }
 
@@ -60,7 +63,7 @@ public class MovieResource {
     @POST
     public Response create(@Valid @NotNull CreateMovieRequest request, @Context UriInfo uriInfo) {
         Movie movie = movies.addMovie(request.title(), request.director(), request.releaseYear(),
-                request.description(), request.posterUrl());
+                request.description(), request.posterUrl(), request.genres());
         // UriBuilder yol sonundaki "/" ile çift "/" oluşmasını engeller
         URI location = uriInfo.getAbsolutePathBuilder().path(String.valueOf(movie.getId())).build();
         return Response.created(location).entity(MovieMapper.toResponse(movie)).build();
