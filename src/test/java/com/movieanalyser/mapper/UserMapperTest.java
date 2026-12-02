@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.movieanalyser.dto.UserResponse;
+import com.movieanalyser.entity.Role;
 import com.movieanalyser.entity.User;
 import java.time.Instant;
 import java.util.Arrays;
@@ -24,6 +25,7 @@ class UserMapperTest {
         assertNull(response.id());
         assertEquals("seyma", response.username());
         assertEquals("seyma@example.com", response.email());
+        assertEquals(Role.USER, response.role());
         assertEquals(CREATED, response.createdAt());
         assertFalse(Arrays.stream(UserResponse.class.getRecordComponents())
                 .anyMatch(component -> component.getName().toLowerCase(Locale.ROOT).contains("password")));

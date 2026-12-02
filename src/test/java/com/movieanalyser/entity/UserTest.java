@@ -23,7 +23,20 @@ class UserTest {
         assertEquals(USERNAME, user.getUsername());
         assertEquals(EMAIL, user.getEmail());
         assertEquals(HASH, user.getPasswordHash());
+        assertEquals(Role.USER, user.getRole());
         assertEquals(NOW, user.getCreatedAt());
+    }
+
+    @Test
+    void createCanAssignAdmin() {
+        User user = User.create(USERNAME, EMAIL, HASH, NOW, Role.ADMIN);
+
+        assertEquals(Role.ADMIN, user.getRole());
+    }
+
+    @Test
+    void createRejectsNullRole() {
+        assertThrows(NullPointerException.class, () -> User.create(USERNAME, EMAIL, HASH, NOW, null));
     }
 
     @Test

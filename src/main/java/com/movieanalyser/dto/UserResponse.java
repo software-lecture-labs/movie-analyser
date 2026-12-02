@@ -1,5 +1,6 @@
 package com.movieanalyser.dto;
 
+import com.movieanalyser.entity.Role;
 import java.time.Instant;
 
 /**
@@ -9,5 +10,6 @@ public record UserResponse(
         String id,
         String username,
         String email,
+        Role role,
         Instant createdAt) {
 }

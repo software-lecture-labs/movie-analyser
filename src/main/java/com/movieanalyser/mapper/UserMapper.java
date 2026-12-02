@@ -17,6 +17,7 @@ public final class UserMapper {
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
+                user.getRole(),
                 user.getCreatedAt());
     }
 }
