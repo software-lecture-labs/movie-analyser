@@ -73,14 +73,26 @@
       total: format.count(page.totalElements) + ' film',
       hasPrev: page.page > 1,
       hasNext: page.page < total,
-      prev: Math.max(page.page - 1, 1),
+      // Son sayfadan ileri bir sayfadaysa (ör. eski bir bağlantı) önceki, son sayfadır
+      prev: Math.min(Math.max(page.page - 1, 1), total),
       next: Math.min(page.page + 1, total)
     };
   }
 
+  /** Liste boşken gösterilecek metin; filmler varsa ama sayfa boşsa "kayıt yok" denmez. */
+  function emptyMessage(state, page) {
+    if (state.q) {
+      return '"' + state.q + '" aramasına uyan film bulunamadı.';
+    }
+    if (page && page.totalElements > 0) {
+      return 'Bu sayfada film yok.';
+    }
+    return state.genre ? 'Bu türde henüz film yok.' : 'Henüz film eklenmemiş.';
+  }
+
   const api = {
     PAGE_SIZE: PAGE_SIZE, parseState: parseState, toQuery: toQuery, requestPath: requestPath,
-    cards: cards, pagination: pagination
+    cards: cards, pagination: pagination, emptyMessage: emptyMessage
   };
 
   if (typeof module !== 'undefined' && module.exports) {
