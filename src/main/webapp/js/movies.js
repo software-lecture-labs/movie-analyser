@@ -90,13 +90,6 @@
     el.genre.disabled = Boolean(state.q);
   }
 
-  function emptyText() {
-    if (state.q) {
-      return '"' + state.q + '" aramasına uyan film bulunamadı.';
-    }
-    return state.genre ? 'Bu türde henüz film yok.' : 'Henüz film eklenmemiş.';
-  }
-
   async function load() {
     syncControls();
     el.empty.hidden = true;
@@ -114,15 +107,16 @@
       const paging = logic.pagination(page);
       el.list.replaceChildren(...cards.map(movieCard));
       el.list.hidden = cards.length === 0;
-      el.empty.textContent = emptyText();
+      el.empty.textContent = logic.emptyMessage(state, page);
       el.empty.hidden = cards.length !== 0;
-      el.count.textContent = cards.length ? paging.total : '';
+      el.count.textContent = page.totalElements ? paging.total : '';
       el.pageLabel.textContent = paging.label;
       el.prev.disabled = !paging.hasPrev;
       el.next.disabled = !paging.hasNext;
       el.prev.dataset.page = paging.prev;
       el.next.dataset.page = paging.next;
-      el.pager.hidden = cards.length === 0 || (!paging.hasPrev && !paging.hasNext);
+      // Boş ama sonda kalmış bir sayfada da geri dönülebilsin diye sayfalama açık kalır
+      el.pager.hidden = !paging.hasPrev && !paging.hasNext;
     } catch (failure) {
       el.list.replaceChildren();
       el.list.hidden = true;
@@ -139,12 +133,18 @@
     }
   }
 
-  /** Durumu değiştirir, adres çubuğuna yazar ve listeyi yeniden yükler. */
+  /** Durumu değiştirir, tarayıcı geçmişine ekler (geri tuşu önceki listeye döner) ve yeniden yükler. */
   function update(changes) {
     state = Object.assign({}, state, changes);
-    window.history.replaceState(null, '', window.location.pathname + logic.toQuery(state));
+    window.history.pushState(null, '', window.location.pathname + logic.toQuery(state));
     load();
   }
+
+  // Geri / ileri tuşu: adres çubuğundaki duruma dönülür
+  window.addEventListener('popstate', function () {
+    state = logic.parseState(window.location.search);
+    load();
+  });
 
   el.form.addEventListener('submit', function (event) {
     event.preventDefault();

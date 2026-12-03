@@ -47,3 +47,20 @@ test('sayfalama bilgisi', () => {
     { label: 'Sayfa 1 / 1', total: '3 film', hasPrev: false, hasNext: false, prev: 1, next: 1 });
   assert.equal(movies.pagination({ page: 1, totalPages: 0, totalElements: 0 }).label, 'Sayfa 1 / 1');
 });
+
+test('olmayan bir sayfada önceki sayfaya dönülebilir', () => {
+  const paging = movies.pagination({ page: 9, totalPages: 2, totalElements: 26 });
+
+  assert.equal(paging.hasPrev, true);
+  assert.equal(paging.prev, 2);
+  assert.equal(paging.hasNext, false);
+});
+
+test('boş liste metni duruma göre seçilir', () => {
+  const none = { totalElements: 0 };
+  assert.equal(movies.emptyMessage({ q: 'zzz', genre: '' }, none), '"zzz" aramasına uyan film bulunamadı.');
+  assert.equal(movies.emptyMessage({ q: '', genre: 'drama' }, none), 'Bu türde henüz film yok.');
+  assert.equal(movies.emptyMessage({ q: '', genre: '' }, none), 'Henüz film eklenmemiş.');
+  // Filmler var ama istenen sayfa sonda: liste boş, kayıt yok denmez
+  assert.equal(movies.emptyMessage({ q: '', genre: '' }, { totalElements: 26 }), 'Bu sayfada film yok.');
+});

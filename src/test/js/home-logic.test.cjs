@@ -18,15 +18,14 @@ test('popüler film kartı: başlık, yıl, puan, haftalık yorum sayısı ve T�
 
   assert.deepEqual(card, {
     id: 'm1', href: 'movie.html?id=m1', title: 'Parazit', year: '2019', posterUrl: null, initials: 'P',
-    rating: '8,7', ratingCount: '1.876 değerlendirme', weekly: 'Bu hafta 5 yorum', genres: ['Dram', 'Gerilim']
+    rating: '8,7', weekly: 'Bu hafta 5 yorum', genres: ['Dram', 'Gerilim']
   });
 });
 
-test('puanı olmayan popüler film "-" ve "Henüz puan yok" gösterir', () => {
+test('puanı olmayan popüler film "-" gösterir', () => {
   const [card] = home.popularCards([{ movie: movie({ averageRating: 0, ratingCount: 0 }), reviewCount: 1 }], GENRES);
 
   assert.equal(card.rating, '-');
-  assert.equal(card.ratingCount, 'Henüz puan yok');
 });
 
 test('son yorum kartı: kullanıcı, baş harf, film, puan, yorum ve zaman', () => {
