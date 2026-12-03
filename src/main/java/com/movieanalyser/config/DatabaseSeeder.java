@@ -65,7 +65,7 @@ public class DatabaseSeeder {
     }
 
     /**
-     * İndeks kurucunun önceliği yoktur; CDI bunu {@code APPLICATION + 100} sayar.
+     * İndeks kurucunun önceliği yoktur; CDI bunu {@code APPLICATION + 500} sayar.
      * Daha büyük değer sonra çalışır, böylece benzersiz indeksler veri yazılmadan hazır olur.
      */
     public void onStartup(@Observes @Priority(Interceptor.Priority.APPLICATION + 1000)
