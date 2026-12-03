@@ -83,6 +83,28 @@
             <version>3.1.11</version>
             <scope>test</scope>
         </dependency>
+
+        <!-- JSON-B ve Bean Validation uygulamaları: Payara çalışma zamanında sağlar, testlerde gerçek
+             serileştirme ve doğrulama için gerekir. Yasson, entegrasyon testlerinin JSON-P
+             okuması için parsson'u da getirir. -->
+        <dependency>
+            <groupId>org.eclipse</groupId>
+            <artifactId>yasson</artifactId>
+            <version>3.0.4</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.hibernate.validator</groupId>
+            <artifactId>hibernate-validator</artifactId>
+            <version>8.0.3.Final</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.expressly</groupId>
+            <artifactId>expressly</artifactId>
+            <version>5.0.0</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -173,6 +195,9 @@
                 </executions>
             </plugin>
 
+            <!-- Entegrasyon testinden önce uygulama açılır, bitince kapanır. skipITs=true iken çalışmaz.
+                 Küme kapalı başlar: bu ortamda Hazelcast çoklu yayın soketi açılmıyor.
+                 DB_* sistem özellikleri kabuktaki uygulama veritabanını ezer; istekler test veritabanına gider. -->
             <plugin>
                 <groupId>fish.payara.maven.plugins</groupId>
                 <artifactId>payara-micro-maven-plugin</artifactId>
@@ -181,6 +206,49 @@
                     <payaraMicroVersion>${payara.micro.version}</payaraMicroVersion>
                     <deployWar>true</deployWar>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>start-for-integration-tests</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>start</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${skipITs}</skip>
+                            <contextRoot>movie-analyser</contextRoot>
+                            <daemon>true</daemon>
+                            <commandLineOptions>
+                                <commandLineOption>
+                                    <key>--nocluster</key>
+                                </commandLineOption>
+                            </commandLineOptions>
+                            <javaCommandLineOptions>
+                                <javaCommandLineOption>
+                                    <key>-DDB_NAME</key>
+                                    <value>${env.DB_NAME}_test</value>
+                                </javaCommandLineOption>
+                                <javaCommandLineOption>
+                                    <key>-DDB_USER</key>
+                                    <value>${env.DB_TEST_USER}</value>
+                                </javaCommandLineOption>
+                                <javaCommandLineOption>
+                                    <key>-DDB_PASSWORD</key>
+                                    <value>${env.DB_TEST_PASSWORD}</value>
+                                </javaCommandLineOption>
+                            </javaCommandLineOptions>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>stop-after-integration-tests</id>
+                        <phase>post-integration-test</phase>
+                        <goals>
+                            <goal>stop</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${skipITs}</skip>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

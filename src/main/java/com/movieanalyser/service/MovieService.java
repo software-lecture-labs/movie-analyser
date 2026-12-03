@@ -2,6 +2,7 @@ package com.movieanalyser.service;
 
 import com.movieanalyser.entity.Movie;
 import jakarta.data.page.Page;
+import java.util.List;
 
 /**
  * Film ekleme, getirme, listeleme ve başlığa göre arama.
@@ -11,9 +12,12 @@ public interface MovieService {
     /**
      * Yeni bir film ekler.
      *
-     * @throws com.movieanalyser.exception.BusinessRuleException başlık/yönetmen boşsa ya da yıl geçersizse
+     * @param genres tür kodları ({@code drama}, {@code science_fiction}...); {@code null} tür yok demektir
+     * @throws com.movieanalyser.exception.BusinessRuleException başlık/yönetmen boşsa, yıl geçersizse
+     *                                                          ya da bilinmeyen bir tür varsa
      */
-    Movie addMovie(String title, String director, int releaseYear, String description, String posterUrl);
+    Movie addMovie(String title, String director, int releaseYear, String description, String posterUrl,
+                   List<String> genres);
 
     /**
      * @throws com.movieanalyser.exception.ResourceNotFoundException id bozuksa ya da film yoksa
@@ -21,11 +25,12 @@ public interface MovieService {
     Movie getMovie(String id);
 
     /**
-     * Filmleri başlığa göre alfabetik sırayla, sayfa sayfa döndürür.
+     * Filmleri istenen sırayla, sayfa sayfa döndürür; tür verilirse yalnızca o türdekileri.
      *
-     * @throws com.movieanalyser.exception.BusinessRuleException sayfa bilgisi geçersizse
+     * @param genre tür kodu; boş ya da {@code null} ise tüm filmler
+     * @throws com.movieanalyser.exception.BusinessRuleException sayfa bilgisi geçersizse ya da tür bilinmiyorsa
      */
-    Page<Movie> listMovies(int page, int size);
+    Page<Movie> listMovies(int page, int size, MovieSort sort, String genre);
 
     /**
      * Başlığında arama metni geçen filmler; büyük/küçük harf ve Türkçe "İ" farkı gözetilmez.

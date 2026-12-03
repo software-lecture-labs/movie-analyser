@@ -20,6 +20,8 @@ class MovieTest {
         assertEquals("Inception", movie.getTitle());
         assertEquals("Christopher Nolan", movie.getDirector());
         assertEquals(2010, movie.getReleaseYear());
+        assertEquals("A thief enters dreams.", movie.getDescription());
+        assertEquals("https://example.com/inception.jpg", movie.getPosterUrl());
         assertEquals(0, movie.getRatingCount());
         assertEquals(0.0, movie.getAverageRating());
     }

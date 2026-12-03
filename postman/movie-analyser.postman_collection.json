@@ -1,0 +1,78 @@
+{
+  "info": {
+    "name": "movie-analyser",
+    "description": "Film ve yorum uç noktaları. baseUrl varsayılanı yerel Payara.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:8080/movie-analyser/api"},
+    {"key": "movieId", "value": ""},
+    {"key": "reviewId", "value": ""},
+    {"key": "userId", "value": "507f1f77bcf86cd799439012"}
+  ],
+  "item": [
+    {
+      "name": "Sağlık",
+      "request": {"method": "GET", "url": "{{baseUrl}}/health"}
+    },
+    {
+      "name": "Film ekle",
+      "event": [{
+        "listen": "test",
+        "script": {"type": "text/javascript", "exec": [
+          "if (pm.response.code === 201) {",
+          "    pm.collectionVariables.set('movieId', pm.response.json().id);",
+          "}"
+        ]}
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"title\": \"Inception\",\n  \"director\": \"Christopher Nolan\",\n  \"releaseYear\": 2010\n}"},
+        "url": "{{baseUrl}}/movies"
+      }
+    },
+    {
+      "name": "Film getir",
+      "request": {"method": "GET", "url": "{{baseUrl}}/movies/{{movieId}}"}
+    },
+    {
+      "name": "Film ara",
+      "request": {"method": "GET", "url": "{{baseUrl}}/movies/search?q=Inception"}
+    },
+    {
+      "name": "Yorum ekle",
+      "event": [{
+        "listen": "test",
+        "script": {"type": "text/javascript", "exec": [
+          "if (pm.response.code === 201) {",
+          "    pm.collectionVariables.set('reviewId', pm.response.json().id);",
+          "}"
+        ]}
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"movieId\": \"{{movieId}}\",\n  \"rating\": 8,\n  \"comment\": \"ilk\"\n}"},
+        "url": "{{baseUrl}}/reviews"
+      }
+    },
+    {
+      "name": "Yorum güncelle",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"rating\": 10,\n  \"comment\": \"guncel\"\n}"},
+        "url": "{{baseUrl}}/reviews/{{reviewId}}"
+      }
+    },
+    {
+      "name": "Filmin yorumları",
+      "request": {"method": "GET", "url": "{{baseUrl}}/movies/{{movieId}}/reviews"}
+    },
+    {
+      "name": "Yorum sil",
+      "request": {"method": "DELETE", "url": "{{baseUrl}}/reviews/{{reviewId}}"}
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 package com.movieanalyser.mapper;
 
 import com.movieanalyser.dto.MovieResponse;
+import com.movieanalyser.entity.Genre;
 import com.movieanalyser.entity.Movie;
 
 /**
@@ -19,6 +20,7 @@ public final class MovieMapper {
                 movie.getReleaseYear(),
                 movie.getDescription(),
                 movie.getPosterUrl(),
+                movie.getGenres().stream().map(Genre::code).toList(),
                 movie.getAverageRating(),
                 movie.getRatingCount());
     }

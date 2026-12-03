@@ -135,7 +135,47 @@ Geliştirme aşamasında.
 
 ## API
 
-Geliştirme aşamasında.
+Geliştirme aşamasında; tam uç nokta tablosu ileride eklenecek. Bütün yollar `/movie-analyser/api` altındadır.
+
+### Filmler ve türler
+
+| Metot | Yol | Açıklama |
+|---|---|---|
+| `GET` | `/movies?page=&size=&sort=&genre=` | Filmler; `sort` = `title` (varsayılan), `rating` veya `year`; `genre` verilirse yalnızca o türdeki filmler |
+| `POST` | `/movies` | Film ekler; `genres` isteğe bağlı, en fazla 3 tür kodu (ör. `["drama", "thriller"]`) |
+| `GET` | `/movies/{id}` | Tek film |
+| `GET` | `/movies/search?q=` | Başlıkta arama |
+| `GET` | `/movies/popular?days=&size=` | Son `days` günde (varsayılan 7, en fazla 365) en çok yorum alan `size` film (varsayılan 10, en fazla 50); her biri `reviewCount` ile |
+| `GET` | `/movies/{id}/rating-distribution` | 1'den 10'a her puan için yorum sayısı (`counts`) ve toplam (`total`) |
+| `GET` | `/genres` | Tür kodları ve Türkçe adları (ör. `{"code": "science_fiction", "label": "Bilim Kurgu"}`) |
+
+Bilinmeyen bir tür kodu `400` döner; mesajda geçerli kodlar listelenir.
+
+### Kullanıcılar
+
+| Metot | Yol | Açıklama |
+|---|---|---|
+| `POST` | `/users/register` | Kullanıcı kaydeder (`username`, `email`, `password`). Başarılıysa `201` ve `Location: /users/{id}`. Yanıtta e-posta vardır, parola yoktur. Aynı kullanıcı adı veya e-posta `409`. |
+| `GET` | `/users/{id}` | Tek kullanıcı (`id`, `username`, `role`, `createdAt`). E-posta dönmez. |
+| `GET` | `/users?page=&size=` | Kullanıcılar, kullanıcı adına göre. E-posta dönmez. `page` varsayılan 1, `size` varsayılan 20. |
+
+### Yorumlar
+
+| Metot | Yol | Açıklama |
+|---|---|---|
+| `POST` | `/reviews` | Yorum ekler (`userId`, `movieId`, `rating` 1-10, isteğe bağlı `comment`). Aynı kullanıcı aynı filme ikinci kez yorum yaparsa `409`. |
+| `GET` | `/reviews/recent?page=&size=` | Tüm filmlerdeki en yeni yorumlar; her yorumda film özeti (`title`, `releaseYear`, `posterUrl`, `genres`) ve kullanıcı adı |
+| `GET` | `/reviews/{id}` | Tek yorum |
+| `PUT` | `/reviews/{id}` | Yorumu günceller (`rating`, `comment`) |
+| `DELETE` | `/reviews/{id}` | Yorumu siler (`204`) |
+| `GET` | `/movies/{movieId}/reviews?page=&size=` | Filmin yorumları, en yeni önce |
+| `GET` | `/users/{userId}/reviews?page=&size=` | Kullanıcının yorumları, en yeni önce |
+
+Ekleme, güncelleme ve silme işlemleri filmin ortalama puanını ve değerlendirme sayısını aynı MongoDB transaction'ında günceller.
+
+**`PUT` tam değiştirmedir:** Gövdede gönderilmeyen alan boş sayılır. `comment` gönderilmezse mevcut yorum metni silinir; metni korumak için eski metin de gönderilmelidir.
+
+Kimlik doğrulama henüz yok; yorumun sahibi istek gövdesindeki `userId`'den alınır. Yetki kontrolleri #31'de takip ediliyor.
 
 ## Test
 
@@ -155,6 +195,10 @@ Entegrasyon testleri gerçek MongoDB replica set'ine karşı çalışır (transa
 mvn -B verify -DskipITs=false
 ```
 
+Bu komut Payara Micro'yu 8080 portunda açar, REST testlerini çalıştırır ve uygulamayı kapatır. Portun boş olması gerekir. Uygulama test veritabanına bağlanır (`DB_NAME` + `_test`, kullanıcı `DB_TEST_USER`); bunun için komuttan önce ortam değişkenleri yüklü olmalıdır. Küme kapalı başlar.
+
+Aynı isteklerin elle tekrarlanabileceği koleksiyon: `postman/movie-analyser.postman_collection.json`. Değişken `baseUrl` varsayılanı `http://localhost:8080/movie-analyser/api`.
+
 Testler uygulamanın veritabanını değil, ayrı bir test veritabanını (`DB_NAME` + `_test`, örneğin `movieanalyser_test`) kullanır ve yalnızca bu veritabanında yetkili ayrı bir test kullanıcısıyla (`DB_TEST_USER`) bağlanır; uygulama kullanıcısının test veritabanında, test kullanıcısının da uygulama veritabanında yetkisi yoktur. Her test kendi verisini oluşturup sonunda siler, yarıda kalan bir test de uygulama verisinde iz bırakmaz.
 
 **Test kullanıcısı eklenmeden önce kurulmuş ortamlar için (tek seferlik):** Kullanıcılar MongoDB volume'u ilk oluşturulurken tanımlanır. Daha önce `docker compose up` çalıştırdıysanız önce `.env` dosyanıza `DB_TEST_USER` ve `DB_TEST_PASSWORD` satırlarını ekleyin (bkz. `.env.example`), sonra aşağıdaki komutları bir kez çalıştırın (Windows PowerShell ve macOS / Linux'ta aynı). Betik test kullanıcısını oluşturur ve uygulama kullanıcısına daha önce verilmiş test veritabanı yetkisini geri alır; tekrar çalıştırmak zararsızdır.
@@ -170,7 +214,8 @@ Yerel veriyi korumanız gerekmiyorsa `docker compose down -v` ve ardından `dock
 ## Kod Yazım Kuralları
 
 - **Kod yorumları Türkçe yazılır.** Bu kural Java dosyalarındaki yorum ve Javadoc'ları, test yorumlarını ve yapılandırma dosyalarındaki (`pom.xml`, `docker-compose.yml`, GitHub Actions, `.env.example` vb.) yorum satırlarını kapsar. Aynı dosyada iki dil karıştırılmaz.
-- Sınıf, metot ve değişken adları ile exception mesajları İngilizce kalır; bu kural yalnızca yorumlar içindir.
+- Sınıf, metot ve değişken adları İngilizce kalır; bu kural yalnızca yorumlar içindir.
+- API'nin istemciye döndürdüğü hata ve doğrulama mesajları Türkçedir ve sunucunun diline bağlı değildir (Bean Validation kısıtlarında `message` açıkça yazılır).
 - README, commit mesajları ve PR açıklamaları da Türkçe yazılır.
 
 ## Lisans ve Ders Bilgisi

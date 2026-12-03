@@ -3,6 +3,7 @@ package com.movieanalyser.service.impl;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -12,6 +13,7 @@ import com.movieanalyser.entity.Movie;
 import com.movieanalyser.exception.BusinessRuleException;
 import com.movieanalyser.exception.ResourceNotFoundException;
 import com.movieanalyser.repository.MovieRepository;
+import com.movieanalyser.service.MovieSort;
 import jakarta.data.Order;
 import jakarta.data.page.Page;
 import jakarta.data.page.PageRequest;
@@ -51,42 +53,59 @@ class MovieServiceImplTest {
         Movie stored = Movie.create("Inception", "Christopher Nolan", 2010, "Rüya", null);
         when(movies.save(any(Movie.class))).thenReturn(stored);
 
-        Movie result = service.addMovie("  Inception ", "Christopher Nolan", 2010, "Rüya", null);
+        Movie result = service.addMovie("  Inception ", "Christopher Nolan", 2010, "Rüya", null, null);
 
         assertSame(stored, result);
         ArgumentCaptor<Movie> captor = ArgumentCaptor.forClass(Movie.class);
         verify(movies).save(captor.capture());
         assertEquals("Inception", captor.getValue().getTitle());
+        assertEquals("inception", captor.getValue().getTitleLower());
+    }
+
+    @Test
+    void addTrimsDirectorAndKeepsDescriptionAndPoster() {
+        when(movies.save(any(Movie.class))).thenAnswer(call -> call.getArgument(0));
+
+        Movie saved = service.addMovie("  Inception ", "  Nolan  ", 2010, "özet", "https://img.example/a.png", null);
+
+        assertEquals("Inception", saved.getTitle());
+        assertEquals("Nolan", saved.getDirector());
+        assertEquals("özet", saved.getDescription());
+        assertEquals("https://img.example/a.png", saved.getPosterUrl());
     }
 
     @Test
     void addRejectsBlankTitle() {
-        assertThrows(BusinessRuleException.class, () -> service.addMovie(" ", "Nolan", 2010, null, null));
+        assertThrows(BusinessRuleException.class, () -> service.addMovie(" ", "Nolan", 2010, null, null, null));
         verifyNoInteractions(movies);
     }
 
     @Test
     void addRejectsBlankDirector() {
-        assertThrows(BusinessRuleException.class, () -> service.addMovie("Inception", null, 2010, null, null));
+        assertThrows(BusinessRuleException.class, () -> service.addMovie("Inception", null, 2010, null, null, null));
         verifyNoInteractions(movies);
     }
 
     @Test
     void addRejectsYearBeforeFirstFilm() {
-        assertThrows(BusinessRuleException.class, () -> service.addMovie("Eski", "Biri", 1887, null, null));
+        assertThrows(BusinessRuleException.class, () -> service.addMovie("Eski", "Biri", 1887, null, null, null));
     }
 
     @Test
     void addAcceptsYearBoundaries() {
         when(movies.save(any(Movie.class))).thenAnswer(call -> call.getArgument(0));
 
-        assertEquals(1888, service.addMovie("İlk", "Le Prince", 1888, null, null).getReleaseYear());
-        assertEquals(2031, service.addMovie("Gelecek", "Biri", 2031, null, null).getReleaseYear());
+        assertEquals(1888, service.addMovie("İlk", "Le Prince", 1888, null, null, null).getReleaseYear());
+        assertEquals(2031, service.addMovie("Gelecek", "Biri", 2031, null, null, null).getReleaseYear());
     }
 
     @Test
     void addRejectsYearTooFarInFuture() {
-        assertThrows(BusinessRuleException.class, () -> service.addMovie("Çok ileri", "Biri", 2032, null, null));
+        BusinessRuleException error = assertThrows(BusinessRuleException.class,
+                () -> service.addMovie("Çok ileri", "Biri", 2032, null, null, null));
+
+        assertEquals("releaseYear 1888 ile 2031 arasında olmalı, gelen: 2032", error.getMessage());
+        verifyNoInteractions(movies);
     }
 
     @Test
@@ -115,7 +134,7 @@ class MovieServiceImplTest {
     void listUsesRequestedPageSortedByTitle() {
         when(movies.findAll(any(PageRequest.class), any(Order.class))).thenReturn(page);
 
-        assertSame(page, service.listMovies(2, 10));
+        assertSame(page, service.listMovies(2, 10, MovieSort.TITLE, null));
 
         ArgumentCaptor<PageRequest> request = ArgumentCaptor.forClass(PageRequest.class);
         ArgumentCaptor<Order<Movie>> order = ArgumentCaptor.forClass(Order.class);
@@ -126,8 +145,45 @@ class MovieServiceImplTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void listByRatingPutsHighestRatedFirst() {
+        when(movies.findAll(any(PageRequest.class), any(Order.class))).thenReturn(page);
+
+        service.listMovies(1, 20, MovieSort.RATING, null);
+
+        ArgumentCaptor<Order<Movie>> order = ArgumentCaptor.forClass(Order.class);
+        verify(movies).findAll(any(PageRequest.class), order.capture());
+        // Eşit puanda çok yorum almış film önce, en son id ile sabit sıra
+        assertEquals("averageRating", order.getValue().sorts().get(0).property());
+        assertTrue(order.getValue().sorts().get(0).isDescending());
+        assertEquals("ratingCount", order.getValue().sorts().get(1).property());
+        assertEquals("id", order.getValue().sorts().get(2).property());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void listByYearPutsNewestFirst() {
+        when(movies.findAll(any(PageRequest.class), any(Order.class))).thenReturn(page);
+
+        service.listMovies(1, 20, MovieSort.YEAR, null);
+
+        ArgumentCaptor<Order<Movie>> order = ArgumentCaptor.forClass(Order.class);
+        verify(movies).findAll(any(PageRequest.class), order.capture());
+        assertEquals("releaseYear", order.getValue().sorts().get(0).property());
+        assertTrue(order.getValue().sorts().get(0).isDescending());
+        assertEquals("titleLower", order.getValue().sorts().get(1).property());
+    }
+
+    @Test
     void listRejectsInvalidPageWithoutTouchingRepository() {
-        assertThrows(BusinessRuleException.class, () -> service.listMovies(0, 10));
+        assertThrows(BusinessRuleException.class, () -> service.listMovies(0, 10, MovieSort.TITLE, null));
+        verifyNoInteractions(movies);
+    }
+
+    @Test
+    void listRejectsOversizedPage() {
+        assertThrows(BusinessRuleException.class,
+                () -> service.listMovies(1, Paging.MAX_SIZE + 1, MovieSort.TITLE, null));
         verifyNoInteractions(movies);
     }
 
@@ -144,6 +200,7 @@ class MovieServiceImplTest {
     @Test
     void searchRejectsBlankQuery() {
         assertThrows(BusinessRuleException.class, () -> service.searchMovies("  ", 1, 20));
+        assertThrows(BusinessRuleException.class, () -> service.searchMovies(null, 1, 20));
         verifyNoInteractions(movies);
     }
 }
