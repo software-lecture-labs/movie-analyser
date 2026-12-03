@@ -25,7 +25,6 @@
         posterUrl: movie.posterUrl || null,
         initials: format.initials(movie.title),
         rating: format.rating(movie.averageRating, movie.ratingCount),
-        ratingCount: format.ratingCount(movie.ratingCount),
         weekly: 'Bu hafta ' + format.count(item.reviewCount) + ' yorum',
         genres: (movie.genres || []).map(function (code) { return format.genreLabel(code, genres); })
       };
