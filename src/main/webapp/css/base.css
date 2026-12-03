@@ -340,6 +340,29 @@ button:disabled {
   font-size: 0.85rem;
 }
 
+/* Kullanıcı baş harfi */
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* Sayfalama: önceki / sayfa bilgisi / sonraki */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 44px;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: reduce) {
   button {
     transition: none;
