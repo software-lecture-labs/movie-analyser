@@ -138,6 +138,20 @@ button:disabled {
   margin-left: 28px;
 }
 
+/* Dar ekranda menü logo ve tema düğmesinin altına, kendi satırına iner */
+@media (max-width: 560px) {
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .main-nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
 .main-nav a {
   color: var(--muted);
   text-decoration: none;
