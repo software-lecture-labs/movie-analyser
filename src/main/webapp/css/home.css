@@ -4,38 +4,8 @@
   margin-bottom: 44px;
 }
 
-.button-link {
-  display: inline-block;
-  padding: 12px 24px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-contrast);
-  text-decoration: none;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-size: 0.85rem;
-}
-
-.button-link:hover {
-  transform: translateY(-1px);
-}
-
-.button-link:focus-visible,
-.poster-card:focus-visible,
-.review-card-movie:focus-visible,
-.top-title:focus-visible {
-  outline: 3px solid var(--accent-soft);
-  outline-offset: 2px;
-}
-
 .home-section {
   margin-bottom: 44px;
-}
-
-.meta {
-  color: var(--muted);
-  font-size: 0.85rem;
 }
 
 /* Yatay kaydırmalı afiş şeridi */
@@ -47,47 +17,6 @@
   overflow-x: auto;
   padding-bottom: 8px;
   scroll-snap-type: x mandatory;
-}
-
-.poster-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  color: var(--text);
-  text-decoration: none;
-  scroll-snap-align: start;
-}
-
-.poster-card:hover .poster {
-  transform: translateY(-2px);
-}
-
-.poster-card .poster {
-  transition: transform 0.15s ease;
-}
-
-.poster-card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.poster-card-title {
-  font-weight: 800;
-  line-height: 1.25;
-}
-
-.poster-card-score {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 2px;
 }
 
 /* Son yorumlar */
@@ -236,20 +165,3 @@
   padding: 6px 14px;
 }
 
-.site-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 18px;
-  padding-top: 24px;
-  border-top: 1px solid var(--card-border);
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .poster-card .poster,
-  .button-link {
-    transition: none;
-  }
-}
