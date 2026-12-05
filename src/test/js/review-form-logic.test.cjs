@@ -64,3 +64,15 @@ test('kullanıcının bu filme yaptığı yorum listeden bulunur', () => {
   assert.equal(logic.findReviewForMovie(page, 'yok'), null);
   assert.equal(logic.findReviewForMovie(null, MOVIE_ID), null);
 });
+
+test('adresteki movieId listede varsa seçilir, yoksa seçim yapılmaz', () => {
+  const ids = ['m1', 'm2'];
+  assert.equal(logic.initialMovieId('?movieId=m2', ids), 'm2');
+  assert.equal(logic.initialMovieId('?movieId=yok', ids), '');
+  assert.equal(logic.initialMovieId('', ids), '');
+});
+
+test('adresteki movieId boşluklar atılarak okunur, yoksa boş', () => {
+  assert.equal(logic.requestedMovieId('?movieId=%20m101%20'), 'm101');
+  assert.equal(logic.requestedMovieId(''), '');
+});
