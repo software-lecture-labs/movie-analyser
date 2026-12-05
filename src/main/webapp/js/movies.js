@@ -26,6 +26,8 @@
 
   let state = logic.parseState(window.location.search);
   let genres = [];
+  // Hızlı arka arkaya değişikliklerde yalnızca son isteğin yanıtı çizilir
+  const requests = logic.latestRequestGuard();
 
   function node(tag, className, text) {
     const item = document.createElement(tag);
@@ -91,6 +93,7 @@
   }
 
   async function load() {
+    const ticket = requests.next();
     syncControls();
     el.empty.hidden = true;
     el.error.hidden = true;
@@ -103,6 +106,9 @@
     }
     try {
       const page = await window.Api.get(logic.requestPath(state));
+      if (!requests.isLatest(ticket)) {
+        return;
+      }
       const cards = logic.cards(page, genres);
       const paging = logic.pagination(page);
       el.list.replaceChildren(...cards.map(movieCard));
@@ -118,6 +124,9 @@
       // Boş ama sonda kalmış bir sayfada da geri dönülebilsin diye sayfalama açık kalır
       el.pager.hidden = !paging.hasPrev && !paging.hasNext;
     } catch (failure) {
+      if (!requests.isLatest(ticket)) {
+        return;
+      }
       el.list.replaceChildren();
       el.list.hidden = true;
       el.count.textContent = '';
@@ -129,7 +138,9 @@
       el.error.appendChild(retry);
       el.error.hidden = false;
     } finally {
-      el.list.setAttribute('aria-busy', 'false');
+      if (requests.isLatest(ticket)) {
+        el.list.setAttribute('aria-busy', 'false');
+      }
     }
   }
 

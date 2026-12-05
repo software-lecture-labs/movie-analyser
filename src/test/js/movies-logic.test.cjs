@@ -64,3 +64,14 @@ test('boş liste metni duruma göre seçilir', () => {
   // Filmler var ama istenen sayfa sonda: liste boş, kayıt yok denmez
   assert.equal(movies.emptyMessage({ q: '', genre: '' }, { totalElements: 26 }), 'Bu sayfada film yok.');
 });
+
+test('yalnızca en son isteğin yanıtı geçerli sayılır', () => {
+  const guard = movies.latestRequestGuard();
+  const first = guard.next();
+  const second = guard.next();
+
+  // Önce gönderilen istek sonra dönerse yeni listenin üstüne yazmamalı
+  assert.equal(guard.isLatest(first), false);
+  assert.equal(guard.isLatest(second), true);
+  assert.equal(guard.isLatest(guard.next()), true);
+});
