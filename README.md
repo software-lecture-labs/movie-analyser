@@ -187,6 +187,12 @@ mvn -B clean verify
 
 Entegrasyon testleri (`*IT`) bu komutta atlanır; MongoDB gerekmez.
 
+Sayfaların JavaScript mantığı (`src/main/webapp/js/*-logic.js`, `format.js`, `api.js`) Node'un yerleşik test çalıştırıcısıyla test edilir (Node 20 veya üstü, ek paket gerekmez). CI'da `js-tests` işi aynı komutu çalıştırır:
+
+```bash
+node --test src/test/js/*.test.cjs
+```
+
 ### Entegrasyon testleri
 
 Entegrasyon testleri gerçek MongoDB replica set'ine karşı çalışır (transaction ve rollback senaryoları için gereklidir). MongoDB'yi başlatıp ortam değişkenlerini yükledikten sonra (bkz. Kurulum):
