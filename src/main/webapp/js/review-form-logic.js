@@ -69,8 +69,15 @@
     return page.content.find(function (review) { return review.movieId === movieId; }) || null;
   }
 
+  /** Film detayındaki "Puanla" bağlantısından gelen ?movieId=; film listede yoksa boş. */
+  function initialMovieId(search, movieIds) {
+    const id = new URLSearchParams(search || '').get('movieId') || '';
+    return movieIds.includes(id) ? id : '';
+  }
+
   const api = {
     MAX_COMMENT_LENGTH: MAX_COMMENT_LENGTH,
+    initialMovieId: initialMovieId,
     validate: validate,
     buildPayload: buildPayload,
     formatAverage: formatAverage,

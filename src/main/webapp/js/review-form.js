@@ -81,6 +81,13 @@
       page.content.forEach(function (movie) {
         el.movieSelect.append(new Option(movie.title + ' (' + movie.releaseYear + ')', movie.id));
       });
+      const preset = logic.initialMovieId(window.location.search, page.content.map(function (movie) {
+        return movie.id;
+      }));
+      if (preset) {
+        el.movieSelect.value = preset;
+        onMovieChange();
+      }
     } catch (error) {
       el.movieError.textContent = logic.describeError(error.status, error.body);
     }
