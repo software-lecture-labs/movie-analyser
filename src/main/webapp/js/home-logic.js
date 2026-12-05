@@ -42,7 +42,8 @@
         initial: username ? format.initials(username) : '?',
         movieTitle: movie.title || 'Silinmiş film',
         movieYear: yearText(movie.releaseYear),
-        movieHref: movieHref(movie.id),
+        // Film silinmişse (başlığı gelmiyorsa) bağlantı verilmez, film adı düz metin gösterilir
+        movieHref: movie.title ? movieHref(movie.id) : null,
         rating: String(review.rating),
         comment: review.comment || null,
         time: format.timeAgo(review.createdAt, now),

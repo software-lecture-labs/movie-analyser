@@ -57,6 +57,8 @@ test('silinmiş kullanıcı ve film, yorumsuz ve düzenlenmiş yorum', () => {
   assert.equal(card.username, 'Silinmiş kullanıcı');
   assert.equal(card.initial, '?');
   assert.equal(card.movieTitle, 'Silinmiş film');
+  // Silinmiş filme bağlantı verilmez; yoksa "Film bulunamadı" sayfasına gidilirdi
+  assert.equal(card.movieHref, null);
   assert.equal(card.movieYear, '');
   assert.equal(card.comment, null);
   assert.equal(card.edited, true);
