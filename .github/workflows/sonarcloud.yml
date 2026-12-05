@@ -1,0 +1,43 @@
+# Testleri çalıştırır, JaCoCo raporunu üretir ve statik analiz yapar.
+# SONAR_TOKEN secret'ı varsa sonuç SonarCloud'a gönderilir. Yoksa aynı analiz
+# Docker'da açılan bir SonarQube sunucusunda yapılır ve notlar iş özetine yazılır.
+name: sonarcloud
+
+on:
+  pull_request:
+    branches: [dev, main]
+    # "edited", PR'ın hedef branch'i değiştirildiğinde kontrolü yeniden çalıştırır
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+jobs:
+  sonarcloud:
+    name: sonarcloud
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Sonar'ın yeni kodu ayırabilmesi için tüm geçmiş
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Test, coverage and analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
+          else
+            echo "SONAR_TOKEN tanımlı değil; analiz Docker'daki SonarQube ile yapılıyor."
+            bash scripts/sonar-local.sh
+          fi

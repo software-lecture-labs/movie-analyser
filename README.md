@@ -211,6 +211,20 @@ docker compose exec mongodb sh -c 'mongosh --quiet -u "$MONGO_INITDB_ROOT_USERNA
 
 Yerel veriyi korumanız gerekmiyorsa `docker compose down -v` ve ardından `docker compose up -d` ile veritabanını sıfırdan kurmak da aynı sonucu verir.
 
+### Statik analiz (SonarQube / SonarCloud)
+
+Test kapsamı JaCoCo ile ölçülür (`target/site/jacoco/`). Statik analiz iki şekilde çalışır:
+
+- **SonarCloud:** Repoda `SONAR_TOKEN` secret'ı tanımlıysa `sonarcloud` iş akışı sonucu SonarCloud'a gönderir.
+- **Docker'da SonarQube:** Token yoksa iş akışı aynı analizi Docker'da açılan bir SonarQube sunucusunda yapar ve notları (güvenilirlik, güvenlik, bakım; A-E), test kapsamını ve tekrar oranını iş özetine yazar. Yerelde de aynı komut çalışır (Docker açık olmalı):
+
+```bash
+bash scripts/sonar-local.sh                 # analiz eder, notları yazdırır, konteyneri kapatır
+SONAR_KEEP=true bash scripts/sonar-local.sh # sonuçlara http://localhost:9000 adresinden bakmak için açık bırakır
+```
+
+> Windows'ta proje yolu Türkçe karakter içeriyorsa (ör. `sınıf`) JaCoCo raporu yazılamaz ve kapsam %0 görünür; projeyi yalnızca ASCII karakterli bir klasörde çalıştırın. CI'da bu sorun yoktur.
+
 ## Kod Yazım Kuralları
 
 - **Kod yorumları Türkçe yazılır.** Bu kural Java dosyalarındaki yorum ve Javadoc'ları, test yorumlarını ve yapılandırma dosyalarındaki (`pom.xml`, `docker-compose.yml`, GitHub Actions, `.env.example` vb.) yorum satırlarını kapsar. Aynı dosyada iki dil karıştırılmaz.
