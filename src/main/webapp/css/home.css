@@ -1,0 +1,255 @@
+/* Ana sayfaya özel stiller. Ortak parçalar base.css'te, renkler theme.css'te. */
+
+.home-hero {
+  margin-bottom: 44px;
+}
+
+.button-link {
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+
+.button-link:hover {
+  transform: translateY(-1px);
+}
+
+.button-link:focus-visible,
+.poster-card:focus-visible,
+.review-card-movie:focus-visible,
+.top-title:focus-visible {
+  outline: 3px solid var(--accent-soft);
+  outline-offset: 2px;
+}
+
+.home-section {
+  margin-bottom: 44px;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Yatay kaydırmalı afiş şeridi */
+.poster-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(160px, 180px);
+  gap: 18px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scroll-snap-type: x mandatory;
+}
+
+.poster-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+  scroll-snap-align: start;
+}
+
+.poster-card:hover .poster {
+  transform: translateY(-2px);
+}
+
+.poster-card .poster {
+  transition: transform 0.15s ease;
+}
+
+.poster-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.poster-card-title {
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.poster-card-score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+/* Son yorumlar */
+.review-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.review-card {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.review-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.review-card-user {
+  font-weight: 700;
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+
+.review-card-movie-line {
+  margin: 0;
+}
+
+.review-card-movie {
+  color: var(--text);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.review-card-movie:hover,
+.top-title:hover {
+  text-decoration: underline;
+}
+
+.review-card-comment {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.review-card .meta {
+  margin: 0;
+}
+
+/* En yüksek puanlılar */
+.top-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 22px;
+}
+
+.top-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.top-row:last-child {
+  border-bottom: none;
+}
+
+.top-rank {
+  font-weight: 900;
+  font-size: 1.3rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 2ch;
+}
+
+.top-info {
+  display: flex;
+  flex-direction: column;
+  margin-right: auto;
+  min-width: 0;
+}
+
+.top-title {
+  color: var(--text);
+  font-weight: 800;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.top-score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.top-rating {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Yükleniyor iskeletleri */
+.skeleton-poster {
+  height: 300px;
+}
+
+.skeleton-review {
+  height: 150px;
+  list-style: none;
+}
+
+.skeleton-row {
+  height: 44px;
+  margin: 10px 0;
+  list-style: none;
+}
+
+.state-error button {
+  margin-left: 8px;
+  padding: 6px 14px;
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 18px;
+  padding-top: 24px;
+  border-top: 1px solid var(--card-border);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster-card .poster,
+  .button-link {
+    transition: none;
+  }
+}
