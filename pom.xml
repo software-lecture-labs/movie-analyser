@@ -235,6 +235,10 @@
                                     <key>-DDB_PASSWORD</key>
                                     <value>${env.DB_TEST_PASSWORD}</value>
                                 </javaCommandLineOption>
+                                <javaCommandLineOption>
+                                    <key>-Dseed.on-start</key>
+                                    <value>false</value>
+                                </javaCommandLineOption>
                             </javaCommandLineOptions>
                         </configuration>
                     </execution>
