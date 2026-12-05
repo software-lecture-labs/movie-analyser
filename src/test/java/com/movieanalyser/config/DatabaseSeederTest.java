@@ -192,7 +192,8 @@ class DatabaseSeederTest {
 
     private DatabaseSeeder seeder(boolean enabled, String username, String password) {
         return new DatabaseSeeder(users, hasher, Clock.fixed(NOW, ZoneOffset.UTC), movies, reviews,
-                movieRepository, reviewRepository, enabled, username, password);
+                movieRepository, reviewRepository, enabled,
+                Optional.ofNullable(username), Optional.ofNullable(password));
     }
 
     private static List<String> expectedUserOrder() {

@@ -31,7 +31,9 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
  * İstenirse açılışta örnek veriyi bir kez yazar. {@code seed.on-start} kapalıysa
  * (varsayılan) veya yönetici kullanıcısı zaten varsa hiçbir şey yapmaz.
  * Yönetici adı {@code seed.admin.username}, parola {@code seed.admin.password}
- * ile gelir. Parola yoksa yükleme atlanır ve uyarı yazılır. Yorumlar servisten
+ * ile gelir. Payara boş metni tanımsız saydığı için bu ikisi {@link Optional}
+ * olarak okunur; boş {@code defaultValue} açılışı düşürür. Parola yoksa yükleme
+ * atlanır ve uyarı yazılır. Yorumlar servisten
  * geçer; filmin puanı da aynı transaction içinde güncellenir.
  */
 @ApplicationScoped
@@ -56,10 +58,10 @@ public class DatabaseSeeder {
                           MovieRepository movieRepository, ReviewRepository reviewRepository,
                           @ConfigProperty(name = "seed.on-start", defaultValue = "false")
                           boolean seedOnStart,
-                          @ConfigProperty(name = "seed.admin.username", defaultValue = "")
-                          String adminUsername,
-                          @ConfigProperty(name = "seed.admin.password", defaultValue = "")
-                          String adminPassword) {
+                          @ConfigProperty(name = "seed.admin.username")
+                          Optional<String> adminUsername,
+                          @ConfigProperty(name = "seed.admin.password")
+                          Optional<String> adminPassword) {
         this.users = users;
         this.hasher = hasher;
         this.clock = clock;
@@ -68,13 +70,13 @@ public class DatabaseSeeder {
         this.movieRepository = movieRepository;
         this.reviewRepository = reviewRepository;
         this.seedOnStart = seedOnStart;
-        this.adminUsername = adminUsername;
-        this.adminPassword = adminPassword;
+        this.adminUsername = adminUsername.orElse("");
+        this.adminPassword = adminPassword.orElse("");
     }
 
     /** CDI'nin bu bean için proxy oluşturabilmesi için gerekli. */
     protected DatabaseSeeder() {
-        this(null, null, null, null, null, null, null, false, "", "");
+        this(null, null, null, null, null, null, null, false, Optional.empty(), Optional.empty());
     }
 
     /**
