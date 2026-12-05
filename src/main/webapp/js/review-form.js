@@ -73,6 +73,17 @@
     };
   }
 
+  /** Listede olmayan filmi okuyup seçeneklere ekler; bulunamazsa boş döner. */
+  async function addMovieOption(movieId) {
+    try {
+      const movie = await request('GET', '/movies/' + encodeURIComponent(movieId));
+      el.movieSelect.append(new Option(movie.title + ' (' + movie.releaseYear + ')', movie.id));
+      return movie.id;
+    } catch (error) {
+      return '';
+    }
+  }
+
   async function loadMovies() {
     try {
       const page = await request('GET', '/movies?size=100&sort=title');
@@ -81,9 +92,15 @@
       page.content.forEach(function (movie) {
         el.movieSelect.append(new Option(movie.title + ' (' + movie.releaseYear + ')', movie.id));
       });
-      const preset = logic.initialMovieId(window.location.search, page.content.map(function (movie) {
+      let preset = logic.initialMovieId(window.location.search, page.content.map(function (movie) {
         return movie.id;
       }));
+      // Seçim listesi en fazla 100 film (API'nin sayfa sınırı) yükler. Detaydan gelinen film bu
+      // ilk 100'de değilse tek başına okunup listeye eklenir; film yoksa seçim yapılmaz.
+      const requested = logic.requestedMovieId(window.location.search);
+      if (!preset && requested) {
+        preset = await addMovieOption(requested);
+      }
       if (preset) {
         el.movieSelect.value = preset;
         onMovieChange();

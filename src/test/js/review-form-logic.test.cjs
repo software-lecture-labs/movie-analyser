@@ -71,3 +71,8 @@ test('adresteki movieId listede varsa seçilir, yoksa seçim yapılmaz', () => {
   assert.equal(logic.initialMovieId('?movieId=yok', ids), '');
   assert.equal(logic.initialMovieId('', ids), '');
 });
+
+test('adresteki movieId boşluklar atılarak okunur, yoksa boş', () => {
+  assert.equal(logic.requestedMovieId('?movieId=%20m101%20'), 'm101');
+  assert.equal(logic.requestedMovieId(''), '');
+});
