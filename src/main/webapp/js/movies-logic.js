@@ -90,9 +90,28 @@
     return state.genre ? 'Bu türde henüz film yok.' : 'Henüz film eklenmemiş.';
   }
 
+  /**
+   * Arka arkaya gönderilen isteklerden yalnızca sonuncusunun yanıtını geçerli sayar. Kullanıcı
+   * sıralamayı ya da türü hızlı değiştirirse yanıtlar farklı sırada dönebilir; eski bir yanıt
+   * yeni listenin üstüne yazılmasın diye her istek bir numara alır.
+   */
+  function latestRequestGuard() {
+    let latest = 0;
+    return {
+      next: function () {
+        latest += 1;
+        return latest;
+      },
+      isLatest: function (token) {
+        return token === latest;
+      }
+    };
+  }
+
   const api = {
     PAGE_SIZE: PAGE_SIZE, parseState: parseState, toQuery: toQuery, requestPath: requestPath,
-    cards: cards, pagination: pagination, emptyMessage: emptyMessage
+    cards: cards, pagination: pagination, emptyMessage: emptyMessage,
+    latestRequestGuard: latestRequestGuard
   };
 
   if (typeof module !== 'undefined' && module.exports) {
