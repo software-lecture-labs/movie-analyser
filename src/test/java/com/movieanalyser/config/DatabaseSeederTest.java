@@ -43,6 +43,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class DatabaseSeederTest {
 
     private static final Instant NOW = Instant.parse("2026-12-02T10:00:00Z");
+    private static final String ADMIN_USERNAME = "yonetici";
+    private static final String ADMIN_PASSWORD = "Deneme1234";
 
     @Mock
     private UserRepository users;
@@ -78,9 +80,35 @@ class DatabaseSeederTest {
     }
 
     @Test
+    void doesNotWriteWhenPasswordOrUsernameMissing() {
+        seeder(true, ADMIN_USERNAME, "").seed();
+        seeder(true, ADMIN_USERNAME, "   ").seed();
+        seeder(true, ADMIN_USERNAME, null).seed();
+        seeder(true, "", ADMIN_PASSWORD).seed();
+        seeder(true, "  ", ADMIN_PASSWORD).seed();
+
+        verifyNoInteractions(users, hasher, movies, reviews, movieRepository, reviewRepository);
+    }
+
+    @Test
+    void doesNotWriteWhenPasswordTooShort() {
+        seeder(true, ADMIN_USERNAME, "kisa").seed();
+
+        verifyNoInteractions(users, hasher, movies, reviews, movieRepository, reviewRepository);
+    }
+
+    @Test
+    void doesNotWriteWhenAdminUsernameCollides() {
+        seeder(true, "seyma", ADMIN_PASSWORD).seed();
+        seeder(true, "ELA", ADMIN_PASSWORD).seed();
+
+        verifyNoInteractions(users, hasher, movies, reviews, movieRepository, reviewRepository);
+    }
+
+    @Test
     void doesNotWriteWhenMarkerUserAlreadyExists() {
-        when(users.findByUsername(SampleData.MARKER_USERNAME)).thenReturn(Optional.of(
-                User.create(SampleData.MARKER_USERNAME, "admin@movieanalyser.local", "hash", NOW, Role.ADMIN)));
+        when(users.findByUsername(ADMIN_USERNAME)).thenReturn(Optional.of(
+                User.create(ADMIN_USERNAME, ADMIN_USERNAME + "@movieanalyser.local", "hash", NOW, Role.ADMIN)));
 
         seeder(true).seed();
 
@@ -90,7 +118,7 @@ class DatabaseSeederTest {
 
     @Test
     void writesHashedUsersMoviesAndReviewsWhenEmpty() {
-        when(hasher.hash(SampleData.PASSWORD)).thenReturn("hashed-password");
+        when(hasher.hash(ADMIN_PASSWORD)).thenReturn("hashed-password");
         List<String> steps = new ArrayList<>();
         when(users.save(any(User.class))).thenAnswer(call -> {
             User user = call.getArgument(0);
@@ -112,17 +140,17 @@ class DatabaseSeederTest {
         seeder(true).seed();
 
         ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
-        verify(users, times(SampleData.users().size())).save(saved.capture());
+        verify(users, times(SampleData.users(ADMIN_USERNAME).size())).save(saved.capture());
         assertEquals(expectedUserOrder(), saved.getAllValues().stream().map(User::getUsername).toList());
         assertEquals(1, saved.getAllValues().stream().filter(user -> user.getRole() == Role.ADMIN).count());
         assertTrue(saved.getAllValues().stream().allMatch(user -> "hashed-password".equals(user.getPasswordHash())));
         assertFalse(saved.getAllValues().stream().anyMatch(user ->
-                SampleData.PASSWORD.equals(user.getPasswordHash())));
+                ADMIN_PASSWORD.equals(user.getPasswordHash())));
         verify(movies, times(SampleData.movies().size()))
                 .addMovie(anyString(), anyString(), anyInt(), anyString(), nullable(String.class), any());
         verify(reviews, times(SampleData.reviews().size()))
                 .addReview(nullable(String.class), nullable(String.class), anyInt(), anyString());
-        int markerAt = steps.lastIndexOf(SampleData.MARKER_USERNAME);
+        int markerAt = steps.lastIndexOf(ADMIN_USERNAME);
         assertEquals(steps.size() - 1, markerAt);
         assertTrue(markerAt > steps.lastIndexOf("movie"));
         assertTrue(markerAt > steps.lastIndexOf("review"));
@@ -139,7 +167,7 @@ class DatabaseSeederTest {
                         : Optional.empty());
         when(reviewRepository.findByUserIdAndMovieId(nullable(String.class), nullable(String.class)))
                 .thenReturn(Optional.of(Review.create("user-1", "movie-1", 8, "var", NOW)));
-        when(hasher.hash(SampleData.PASSWORD)).thenReturn("hashed-password");
+        when(hasher.hash(ADMIN_PASSWORD)).thenReturn("hashed-password");
         when(users.save(any(User.class))).thenAnswer(call -> call.getArgument(0));
         when(movies.addMovie(anyString(), anyString(), anyInt(), anyString(), nullable(String.class), any()))
                 .thenAnswer(call -> Movie.create(call.getArgument(0), call.getArgument(1),
@@ -149,7 +177,7 @@ class DatabaseSeederTest {
 
         ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
         verify(users, times(2)).save(saved.capture());
-        assertEquals(List.of("ela", SampleData.MARKER_USERNAME),
+        assertEquals(List.of("ela", ADMIN_USERNAME),
                 saved.getAllValues().stream().map(User::getUsername).toList());
         verify(movies, never()).addMovie(eq("Inception"), anyString(), anyInt(), anyString(),
                 nullable(String.class), any());
@@ -159,18 +187,22 @@ class DatabaseSeederTest {
     }
 
     private DatabaseSeeder seeder(boolean enabled) {
+        return seeder(enabled, ADMIN_USERNAME, ADMIN_PASSWORD);
+    }
+
+    private DatabaseSeeder seeder(boolean enabled, String username, String password) {
         return new DatabaseSeeder(users, hasher, Clock.fixed(NOW, ZoneOffset.UTC), movies, reviews,
-                movieRepository, reviewRepository, enabled);
+                movieRepository, reviewRepository, enabled, username, password);
     }
 
     private static List<String> expectedUserOrder() {
         List<String> names = new ArrayList<>();
-        for (SeedUser sample : SampleData.users()) {
-            if (!SampleData.MARKER_USERNAME.equals(sample.username())) {
+        for (SeedUser sample : SampleData.users(ADMIN_USERNAME)) {
+            if (!ADMIN_USERNAME.equals(sample.username())) {
                 names.add(sample.username());
             }
         }
-        names.add(SampleData.MARKER_USERNAME);
+        names.add(ADMIN_USERNAME);
         return names;
     }
 }

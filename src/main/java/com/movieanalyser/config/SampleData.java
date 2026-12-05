@@ -2,25 +2,26 @@ package com.movieanalyser.config;
 
 import com.movieanalyser.entity.Role;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Uygulama ilk açıldığında yüklenebilecek örnek kullanıcı, film ve yorumlar.
- * Parola düz metindir; kayıt sırasında hash'lenir. Hepsi aynı deneme parolasını kullanır.
+ * Yönetici adı ve ortak parola burada durmaz; ortam değişkeninden okunur.
+ * Parola kayıt sırasında hash'lenir.
  */
 public final class SampleData {
-
-    /** Yerel deneme parolası. Üretim ortamında bu veri yüklenmez. */
-    public static final String PASSWORD = "Sifre1234";
-
-    /** Veri daha önce yüklendiyse bu kullanıcı adı bulunur ve yükleme atlanır. */
-    public static final String MARKER_USERNAME = "admin";
 
     private SampleData() {
     }
 
-    public static List<SeedUser> users() {
+    /**
+     * Örnek kullanıcılar. İlk kayıt yöneticidir; kullanıcı adı çağırandan gelir.
+     * E-postası bu ada göre {@code ad@movieanalyser.local} olur.
+     */
+    public static List<SeedUser> users(String adminUsername) {
+        Objects.requireNonNull(adminUsername, "adminUsername");
         return List.of(
-                new SeedUser("admin", "admin@movieanalyser.local", Role.ADMIN),
+                new SeedUser(adminUsername, adminUsername + "@movieanalyser.local", Role.ADMIN),
                 new SeedUser("seyma", "seyma@movieanalyser.local", Role.USER),
                 new SeedUser("ela", "ela@movieanalyser.local", Role.USER));
     }

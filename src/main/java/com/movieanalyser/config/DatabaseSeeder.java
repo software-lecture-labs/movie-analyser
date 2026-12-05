@@ -11,6 +11,7 @@ import com.movieanalyser.repository.UserRepository;
 import com.movieanalyser.service.MovieService;
 import com.movieanalyser.service.PasswordHasher;
 import com.movieanalyser.service.ReviewService;
+import com.movieanalyser.service.UserService;
 import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.context.Initialized;
@@ -19,6 +20,8 @@ import jakarta.inject.Inject;
 import jakarta.interceptor.Interceptor;
 import java.time.Clock;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.logging.Logger;
@@ -26,8 +29,10 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
  * İstenirse açılışta örnek veriyi bir kez yazar. {@code seed.on-start} kapalıysa
- * (varsayılan) veya işaret kullanıcısı zaten varsa hiçbir şey yapmaz. Yorumlar
- * servisten geçer; filmin puanı da aynı transaction içinde güncellenir.
+ * (varsayılan) veya yönetici kullanıcısı zaten varsa hiçbir şey yapmaz.
+ * Yönetici adı {@code seed.admin.username}, parola {@code seed.admin.password}
+ * ile gelir. Parola yoksa yükleme atlanır ve uyarı yazılır. Yorumlar servisten
+ * geçer; filmin puanı da aynı transaction içinde güncellenir.
  */
 @ApplicationScoped
 public class DatabaseSeeder {
@@ -42,13 +47,19 @@ public class DatabaseSeeder {
     private final MovieRepository movieRepository;
     private final ReviewRepository reviewRepository;
     private final boolean seedOnStart;
+    private final String adminUsername;
+    private final String adminPassword;
 
     @Inject
     public DatabaseSeeder(UserRepository users, PasswordHasher hasher, Clock clock,
                           MovieService movies, ReviewService reviews,
                           MovieRepository movieRepository, ReviewRepository reviewRepository,
                           @ConfigProperty(name = "seed.on-start", defaultValue = "false")
-                          boolean seedOnStart) {
+                          boolean seedOnStart,
+                          @ConfigProperty(name = "seed.admin.username", defaultValue = "")
+                          String adminUsername,
+                          @ConfigProperty(name = "seed.admin.password", defaultValue = "")
+                          String adminPassword) {
         this.users = users;
         this.hasher = hasher;
         this.clock = clock;
@@ -57,11 +68,13 @@ public class DatabaseSeeder {
         this.movieRepository = movieRepository;
         this.reviewRepository = reviewRepository;
         this.seedOnStart = seedOnStart;
+        this.adminUsername = adminUsername;
+        this.adminPassword = adminPassword;
     }
 
     /** CDI'nin bu bean için proxy oluşturabilmesi için gerekli. */
     protected DatabaseSeeder() {
-        this(null, null, null, null, null, null, null, false);
+        this(null, null, null, null, null, null, null, false, "", "");
     }
 
     /**
@@ -74,13 +87,25 @@ public class DatabaseSeeder {
     }
 
     void seed() {
-        if (!seedOnStart || users.findByUsername(SampleData.MARKER_USERNAME).isPresent()) {
+        if (!seedOnStart) {
             return;
         }
-        String hash = hasher.hash(SampleData.PASSWORD);
+        String username = normalize(adminUsername);
+        String password = normalize(adminPassword);
+        Optional<String> warning = skipWarning(username, password);
+        if (warning.isPresent()) {
+            String message = warning.get();
+            LOGGER.warning(() -> message);
+            return;
+        }
+        if (users.findByUsername(username).isPresent()) {
+            return;
+        }
+        List<SeedUser> sampleUsers = SampleData.users(username);
+        String hash = hasher.hash(password);
         Map<String, String> userIds = new HashMap<>();
-        for (SeedUser sample : SampleData.users()) {
-            if (!isMarker(sample)) {
+        for (SeedUser sample : sampleUsers) {
+            if (!isMarker(sample, username)) {
                 userIds.put(sample.username(), userId(sample, hash));
             }
         }
@@ -91,15 +116,44 @@ public class DatabaseSeeder {
         for (SeedReview sample : SampleData.reviews()) {
             addReviewIfAbsent(sample, userIds, movieIds);
         }
-        // İşaret kullanıcısı en sonda yazılır. Yükleme yarıda kalırsa admin henüz yoktur
+        // İşaret kullanıcısı en sonda yazılır. Yükleme yarıda kalırsa yönetici henüz yoktur
         // ve sonraki açılış eksik kullanıcı, film ve yorumu tamamlar.
-        for (SeedUser sample : SampleData.users()) {
-            if (isMarker(sample)) {
+        for (SeedUser sample : sampleUsers) {
+            if (isMarker(sample, username)) {
                 userIds.put(sample.username(), userId(sample, hash));
             }
         }
         LOGGER.info(() -> "Seeded sample data: " + userIds.size() + " users, " + movieIds.size()
                 + " movies, " + SampleData.reviews().size() + " reviews");
+    }
+
+    private static Optional<String> skipWarning(String username, String password) {
+        if (password.isEmpty()) {
+            return Optional.of("SEED_ADMIN_PASSWORD tanımlı değil; örnek veri yüklenmedi.");
+        }
+        if (password.length() < UserService.MIN_PASSWORD_LENGTH) {
+            return Optional.of("SEED_ADMIN_PASSWORD en az " + UserService.MIN_PASSWORD_LENGTH
+                    + " karakter olmalı; örnek veri yüklenmedi.");
+        }
+        if (username.isEmpty()) {
+            return Optional.of("SEED_ADMIN_USERNAME tanımlı değil; örnek veri yüklenmedi.");
+        }
+        boolean collides = SampleData.users(username).stream()
+                .skip(1)
+                .anyMatch(user -> sameAccount(user.username(), username));
+        if (collides) {
+            return Optional.of(
+                    "SEED_ADMIN_USERNAME örnek kullanıcı adıyla çakışıyor; örnek veri yüklenmedi.");
+        }
+        return Optional.empty();
+    }
+
+    private static boolean sameAccount(String left, String right) {
+        return left.toLowerCase(Locale.ROOT).equals(right.toLowerCase(Locale.ROOT));
+    }
+
+    private static String normalize(String value) {
+        return value == null ? "" : value.trim();
     }
 
     private String userId(SeedUser sample, String hash) {
@@ -130,7 +184,7 @@ public class DatabaseSeeder {
         reviews.addReview(userId, movieId, sample.rating(), sample.comment());
     }
 
-    private static boolean isMarker(SeedUser sample) {
-        return SampleData.MARKER_USERNAME.equals(sample.username());
+    private static boolean isMarker(SeedUser sample, String adminUsername) {
+        return adminUsername.equals(sample.username());
     }
 }
