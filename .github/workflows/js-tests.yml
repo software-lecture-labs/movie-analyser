@@ -1,0 +1,26 @@
+# Sayfaların JavaScript mantığını (src/test/js/*.test.cjs) Node'un yerleşik test çalıştırıcısıyla test eder
+name: js-tests
+
+on:
+  pull_request:
+    branches: [dev, main]
+    # "edited", PR'ın hedef branch'i değiştirildiğinde kontrolü yeniden çalıştırır
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  js-tests:
+    name: js-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run JavaScript tests
+        run: node --test src/test/js/*.test.cjs
