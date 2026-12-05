@@ -65,8 +65,10 @@
     item.appendChild(head);
     // Film adı ve yılı aynı satırda
     const movieLine = el('p', 'review-card-movie-line');
-    const movie = el('a', 'review-card-movie', card.movieTitle);
-    movie.href = card.movieHref;
+    const movie = el(card.movieHref ? 'a' : 'span', 'review-card-movie', card.movieTitle);
+    if (card.movieHref) {
+      movie.href = card.movieHref;
+    }
     movieLine.appendChild(movie);
     if (card.movieYear) {
       movieLine.appendChild(el('span', 'meta', ' · ' + card.movieYear));
