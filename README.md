@@ -137,7 +137,7 @@ Geliştirme aşamasında.
 
 ## API
 
-Geliştirme aşamasında; tam uç nokta tablosu ileride eklenecek. Bütün yollar `/movie-analyser/api` altındadır.
+Bütün yollar `/movie-analyser/api` altındadır. Tablolardaki yollar bu öneki yazmadan gösterilir. Örnek gövdeler alttaki [Örnek istek ve yanıtlar](#örnek-istek-ve-yanıtlar) bölümündedir.
 
 ### Filmler ve türler
 
@@ -178,6 +178,207 @@ Ekleme, güncelleme ve silme işlemleri filmin ortalama puanını ve değerlendi
 **`PUT` tam değiştirmedir:** Gövdede gönderilmeyen alan boş sayılır. `comment` gönderilmezse mevcut yorum metni silinir; metni korumak için eski metin de gönderilmelidir.
 
 Kimlik doğrulama henüz yok; yorumun sahibi istek gövdesindeki `userId`'den alınır. Yetki kontrolleri #31'de takip ediliyor.
+
+## Örnek istek ve yanıtlar
+
+Örneklerdeki `id` ve zaman damgaları her kayıtta değişir. Zaman damgaları UTC ve ISO-8601 biçimindedir. Başarılı ekleme istekleri `201` döner ve `Location` başlığında yeni kaydın adresini taşır.
+
+### Sağlık
+
+`GET /health` → `200`
+
+```json
+{ "status": "UP" }
+```
+
+### Kayıt
+
+`POST /users/register`
+
+```json
+{
+  "username": "ada",
+  "email": "ada@ornek.test",
+  "password": "ornek-parola"
+}
+```
+
+`201` yanıtı. Parola dönmez. E-posta yalnızca bu yanıtta vardır; `GET /users/{id}` ve kullanıcı listesi e-posta içermez.
+
+```json
+{
+  "id": "674c1a2b3c4d5e6f708192a1",
+  "username": "ada",
+  "email": "ada@ornek.test",
+  "role": "USER",
+  "createdAt": "2026-12-06T11:00:00Z"
+}
+```
+
+`Location: /movie-analyser/api/users/674c1a2b3c4d5e6f708192a1`
+
+### Film ekleme
+
+`POST /movies`
+
+```json
+{
+  "title": "Inception",
+  "director": "Christopher Nolan",
+  "releaseYear": 2010,
+  "description": "Rüyada hırsızlık.",
+  "posterUrl": "https://ornek.test/inception.jpg",
+  "genres": ["science_fiction", "thriller"]
+}
+```
+
+`description`, `posterUrl` ve `genres` gönderilmeyebilir. `201` yanıtında yeni filmin ortalaması sıfırdır.
+
+```json
+{
+  "id": "674c1a2b3c4d5e6f708192a2",
+  "title": "Inception",
+  "director": "Christopher Nolan",
+  "releaseYear": 2010,
+  "description": "Rüyada hırsızlık.",
+  "posterUrl": "https://ornek.test/inception.jpg",
+  "genres": ["science_fiction", "thriller"],
+  "averageRating": 0.0,
+  "ratingCount": 0
+}
+```
+
+### Yorum ekleme
+
+`POST /reviews`
+
+```json
+{
+  "userId": "674c1a2b3c4d5e6f708192a1",
+  "movieId": "674c1a2b3c4d5e6f708192a2",
+  "rating": 8,
+  "comment": "Katmanlar yerinde."
+}
+```
+
+`201` yanıtı:
+
+```json
+{
+  "id": "674c1a2b3c4d5e6f708192a3",
+  "userId": "674c1a2b3c4d5e6f708192a1",
+  "movieId": "674c1a2b3c4d5e6f708192a2",
+  "rating": 8,
+  "comment": "Katmanlar yerinde.",
+  "createdAt": "2026-12-06T11:05:00Z",
+  "updatedAt": "2026-12-06T11:05:00Z"
+}
+```
+
+Güncellemede `PUT /reviews/{id}` gövdesi yalnızca `rating` ve `comment` taşır. `comment` gönderilmezse mevcut metin silinir.
+
+### Sayfalı liste
+
+`GET /movies`, `GET /movies/search`, `GET /users`, `GET /reviews/recent`, `GET /movies/{id}/reviews` ve `GET /users/{id}/reviews` aynı zarfı kullanır. `content` içindeki öğe, ucun kendi kaydıdır.
+
+```json
+{
+  "content": [],
+  "page": 1,
+  "size": 20,
+  "totalElements": 0,
+  "totalPages": 0
+}
+```
+
+### Popüler filmler
+
+`GET /movies/popular?days=7&size=10` bir dizi döner. Her eleman filmin kendisi ve o dönemdeki yorum sayısıdır.
+
+```json
+[
+  {
+    "movie": {
+      "id": "674c1a2b3c4d5e6f708192a2",
+      "title": "Inception",
+      "director": "Christopher Nolan",
+      "releaseYear": 2010,
+      "description": "Rüyada hırsızlık.",
+      "posterUrl": "https://ornek.test/inception.jpg",
+      "genres": ["science_fiction", "thriller"],
+      "averageRating": 8.0,
+      "ratingCount": 1
+    },
+    "reviewCount": 1
+  }
+]
+```
+
+### Puan dağılımı
+
+`GET /movies/{id}/rating-distribution`. `counts` her zaman 1'den 10'a on elemandır.
+
+```json
+{
+  "movieId": "674c1a2b3c4d5e6f708192a2",
+  "counts": [
+    { "rating": 1, "count": 0 },
+    { "rating": 2, "count": 0 },
+    { "rating": 3, "count": 0 },
+    { "rating": 4, "count": 0 },
+    { "rating": 5, "count": 0 },
+    { "rating": 6, "count": 0 },
+    { "rating": 7, "count": 0 },
+    { "rating": 8, "count": 1 },
+    { "rating": 9, "count": 0 },
+    { "rating": 10, "count": 0 }
+  ],
+  "total": 1
+}
+```
+
+### Son yorumlar
+
+`GET /reviews/recent` sayfa zarfının `content` öğesi film ve kullanıcı özetini de taşır.
+
+```json
+{
+  "id": "674c1a2b3c4d5e6f708192a3",
+  "rating": 8,
+  "comment": "Katmanlar yerinde.",
+  "createdAt": "2026-12-06T11:05:00Z",
+  "updatedAt": "2026-12-06T11:05:00Z",
+  "movie": {
+    "id": "674c1a2b3c4d5e6f708192a2",
+    "title": "Inception",
+    "releaseYear": 2010,
+    "posterUrl": "https://ornek.test/inception.jpg",
+    "genres": ["science_fiction", "thriller"]
+  },
+  "user": {
+    "id": "674c1a2b3c4d5e6f708192a1",
+    "username": "ada"
+  }
+}
+```
+
+### Hata gövdesi
+
+Hatalar tek biçimde döner. Alan doğrulamasında `message`, alan adı ve kuralı birlikte yazar.
+
+`GET /movies/507f1f77bcf86cd799439011` → `404`
+
+```json
+{
+  "status": 404,
+  "error": "Not Found",
+  "message": "Film bulunamadı: 507f1f77bcf86cd799439011",
+  "path": "/movie-analyser/api/movies/507f1f77bcf86cd799439011",
+  "timestamp": "2026-12-06T11:06:00Z"
+}
+```
+
+Boş film adı `400` ve `"message": "title: boş olamaz"` döner. Aynı kullanıcı adı `409` ve `"message": "Bu kullanıcı adı alınmış"` döner. Aynı kullanıcının aynı filme ikinci yorumu `409` ve `"message": "Bu kullanıcı bu filme zaten yorum yapmış"` döner.
 
 ## Test
 
