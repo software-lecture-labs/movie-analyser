@@ -1,78 +1,264 @@
 {
   "info": {
     "name": "movie-analyser",
-    "description": "Film ve yorum uç noktaları. baseUrl varsayılanı yerel Payara.",
+    "description": "Bütün uç noktalar. baseUrl varsayılanı yerel Payara. Koleksiyon sırayla çalıştırılır: kayıt userId, film ekleme movieId, yorum ekleme reviewId değişkenini doldurur. Kayıt her seferinde yeni bir kullanıcı adı üretir. Kimlik doğrulama yoktur.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {"key": "baseUrl", "value": "http://localhost:8080/movie-analyser/api"},
+    {"key": "username", "value": ""},
+    {"key": "email", "value": ""},
+    {"key": "userId", "value": ""},
     {"key": "movieId", "value": ""},
-    {"key": "reviewId", "value": ""},
-    {"key": "userId", "value": "507f1f77bcf86cd799439012"}
+    {"key": "reviewId", "value": ""}
   ],
   "item": [
     {
       "name": "Sağlık",
-      "request": {"method": "GET", "url": "{{baseUrl}}/health"}
+      "item": [
+        {
+          "name": "Sağlık",
+          "request": {
+            "method": "GET",
+            "description": "200. Gövde: {\"status\": \"UP\"}.",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
     },
     {
-      "name": "Film ekle",
-      "event": [{
-        "listen": "test",
-        "script": {"type": "text/javascript", "exec": [
-          "if (pm.response.code === 201) {",
-          "    pm.collectionVariables.set('movieId', pm.response.json().id);",
-          "}"
-        ]}
-      }],
-      "request": {
-        "method": "POST",
-        "header": [{"key": "Content-Type", "value": "application/json"}],
-        "body": {"mode": "raw", "raw": "{\n  \"title\": \"Inception\",\n  \"director\": \"Christopher Nolan\",\n  \"releaseYear\": 2010\n}"},
-        "url": "{{baseUrl}}/movies"
-      }
+      "name": "Kullanıcılar",
+      "item": [
+        {
+          "name": "Kayıt",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = Date.now().toString(36);",
+                  "pm.collectionVariables.set('username', 'ada_' + suffix);",
+                  "pm.collectionVariables.set('email', 'ada_' + suffix + '@ornek.test');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('userId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "201 ve Location: /users/{id}. Yanıtta e-posta vardır, parola yoktur. Aynı kullanıcı adı veya e-posta 409.",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"ornek-parola\"\n}"
+            },
+            "url": "{{baseUrl}}/users/register"
+          }
+        },
+        {
+          "name": "Kullanıcılar",
+          "request": {
+            "method": "GET",
+            "description": "200. Sayfa zarfı. Öğelerde id, username, role, createdAt vardır; e-posta yoktur. page varsayılan 1, size varsayılan 20.",
+            "url": "{{baseUrl}}/users?page=1&size=20"
+          }
+        },
+        {
+          "name": "Kullanıcı getir",
+          "request": {
+            "method": "GET",
+            "description": "200. E-posta dönmez. Olmayan kullanıcı 404.",
+            "url": "{{baseUrl}}/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Kullanıcının yorumları",
+          "request": {
+            "method": "GET",
+            "description": "200. En yeni yorum önce. Olmayan kullanıcı 404.",
+            "url": "{{baseUrl}}/users/{{userId}}/reviews?page=1&size=20"
+          }
+        }
+      ]
     },
     {
-      "name": "Film getir",
-      "request": {"method": "GET", "url": "{{baseUrl}}/movies/{{movieId}}"}
+      "name": "Türler",
+      "item": [
+        {
+          "name": "Türler",
+          "request": {
+            "method": "GET",
+            "description": "200. Her öğe code ve Türkçe label taşır. Örnek code: science_fiction.",
+            "url": "{{baseUrl}}/genres"
+          }
+        }
+      ]
     },
     {
-      "name": "Film ara",
-      "request": {"method": "GET", "url": "{{baseUrl}}/movies/search?q=Inception"}
+      "name": "Filmler",
+      "item": [
+        {
+          "name": "Film ekle",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('movieId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "201 ve Location: /movies/{id}. genres isteğe bağlı, en fazla 3 tür kodu. Bilinmeyen tür 400. posterUrl yalnızca http veya https olabilir.",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Inception\",\n  \"director\": \"Christopher Nolan\",\n  \"releaseYear\": 2010,\n  \"description\": \"Rüyada hırsızlık.\",\n  \"posterUrl\": \"https://ornek.test/inception.jpg\",\n  \"genres\": [\"science_fiction\", \"thriller\"]\n}"
+            },
+            "url": "{{baseUrl}}/movies"
+          }
+        },
+        {
+          "name": "Filmler",
+          "request": {
+            "method": "GET",
+            "description": "200. sort: title (varsayılan), rating veya year. genre verilirse yalnızca o tür.",
+            "url": "{{baseUrl}}/movies?page=1&size=20&sort=rating&genre=science_fiction"
+          }
+        },
+        {
+          "name": "Film getir",
+          "request": {
+            "method": "GET",
+            "description": "200. Olmayan film 404.",
+            "url": "{{baseUrl}}/movies/{{movieId}}"
+          }
+        },
+        {
+          "name": "Film ara",
+          "request": {
+            "method": "GET",
+            "description": "200. Başlıkta arama. Sayfa zarfı.",
+            "url": "{{baseUrl}}/movies/search?q=Inception&page=1&size=20"
+          }
+        },
+        {
+          "name": "Popüler filmler",
+          "request": {
+            "method": "GET",
+            "description": "200. Dizi. days varsayılan 7 (en fazla 365), size varsayılan 10 (en fazla 50). Her öğede movie ve reviewCount vardır.",
+            "url": "{{baseUrl}}/movies/popular?days=7&size=10"
+          }
+        },
+        {
+          "name": "Puan dağılımı",
+          "request": {
+            "method": "GET",
+            "description": "200. counts 1'den 10'a on eleman, total toplam yorum. Film yoksa 404. Yorum eklenmeden önce sayılar sıfırdır.",
+            "url": "{{baseUrl}}/movies/{{movieId}}/rating-distribution"
+          }
+        },
+        {
+          "name": "Olmayan film",
+          "request": {
+            "method": "GET",
+            "description": "404 örneği. message: Film bulunamadı: 507f1f77bcf86cd799439011. Gövde status, error, message, path, timestamp taşır.",
+            "url": "{{baseUrl}}/movies/507f1f77bcf86cd799439011"
+          }
+        }
+      ]
     },
     {
-      "name": "Yorum ekle",
-      "event": [{
-        "listen": "test",
-        "script": {"type": "text/javascript", "exec": [
-          "if (pm.response.code === 201) {",
-          "    pm.collectionVariables.set('reviewId', pm.response.json().id);",
-          "}"
-        ]}
-      }],
-      "request": {
-        "method": "POST",
-        "header": [{"key": "Content-Type", "value": "application/json"}],
-        "body": {"mode": "raw", "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"movieId\": \"{{movieId}}\",\n  \"rating\": 8,\n  \"comment\": \"ilk\"\n}"},
-        "url": "{{baseUrl}}/reviews"
-      }
-    },
-    {
-      "name": "Yorum güncelle",
-      "request": {
-        "method": "PUT",
-        "header": [{"key": "Content-Type", "value": "application/json"}],
-        "body": {"mode": "raw", "raw": "{\n  \"rating\": 10,\n  \"comment\": \"guncel\"\n}"},
-        "url": "{{baseUrl}}/reviews/{{reviewId}}"
-      }
-    },
-    {
-      "name": "Filmin yorumları",
-      "request": {"method": "GET", "url": "{{baseUrl}}/movies/{{movieId}}/reviews"}
-    },
-    {
-      "name": "Yorum sil",
-      "request": {"method": "DELETE", "url": "{{baseUrl}}/reviews/{{reviewId}}"}
+      "name": "Yorumlar",
+      "item": [
+        {
+          "name": "Yorum ekle",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('reviewId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "201. rating 1-10. comment isteğe bağlı. Aynı kullanıcı aynı filme ikinci kez yorum yaparsa 409. Filmin ortalama puanı aynı transaction'da güncellenir.",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"movieId\": \"{{movieId}}\",\n  \"rating\": 8,\n  \"comment\": \"Katmanlar yerinde.\"\n}"
+            },
+            "url": "{{baseUrl}}/reviews"
+          }
+        },
+        {
+          "name": "Yorum getir",
+          "request": {
+            "method": "GET",
+            "description": "200. Olmayan yorum 404.",
+            "url": "{{baseUrl}}/reviews/{{reviewId}}"
+          }
+        },
+        {
+          "name": "Yorum güncelle",
+          "request": {
+            "method": "PUT",
+            "description": "200. Tam değiştirme: comment gönderilmezse mevcut metin silinir. Metni korumak için eski metin de gönderilir.",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 9,\n  \"comment\": \"Katmanlar yerinde.\"\n}"
+            },
+            "url": "{{baseUrl}}/reviews/{{reviewId}}"
+          }
+        },
+        {
+          "name": "Filmin yorumları",
+          "request": {
+            "method": "GET",
+            "description": "200. En yeni yorum önce. Olmayan film 404.",
+            "url": "{{baseUrl}}/movies/{{movieId}}/reviews?page=1&size=20"
+          }
+        },
+        {
+          "name": "Son yorumlar",
+          "request": {
+            "method": "GET",
+            "description": "200. Sayfa zarfı. Her öğede film özeti (title, releaseYear, posterUrl, genres) ve kullanıcı adı vardır.",
+            "url": "{{baseUrl}}/reviews/recent?page=1&size=20"
+          }
+        },
+        {
+          "name": "Yorum sil",
+          "request": {
+            "method": "DELETE",
+            "description": "204, gövde yok. Filmin ortalama puanı aynı transaction'da güncellenir.",
+            "url": "{{baseUrl}}/reviews/{{reviewId}}"
+          }
+        }
+      ]
     }
   ]
 }
