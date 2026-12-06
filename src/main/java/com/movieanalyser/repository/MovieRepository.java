@@ -6,6 +6,7 @@ import jakarta.data.page.Page;
 import jakarta.data.page.PageRequest;
 import jakarta.data.repository.CrudRepository;
 import jakarta.data.repository.Repository;
+import java.util.Optional;
 
 /**
  * Filmler için veri erişimi. Uygulama çalışma zamanında üretilir;
@@ -35,4 +36,10 @@ public interface MovieRepository extends CrudRepository<Movie, String> {
      * MongoDB'de dizi alanında eşitlik, dizide o değerin bulunması demektir.
      */
     Page<Movie> findByGenres(String genreCode, PageRequest pageRequest, Order<Movie> order);
+
+    /**
+     * Normalleştirilmiş başlığı birebir eşleşen film, varsa.
+     * Örnek veri yarıda kalırsa aynı film ikinci kez eklenmesin diye bakılır.
+     */
+    Optional<Movie> findByTitleLower(String titleLower);
 }
